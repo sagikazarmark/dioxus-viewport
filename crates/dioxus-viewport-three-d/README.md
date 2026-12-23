@@ -6,14 +6,13 @@ Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
 
 ## Quick start
 
-Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, Dioxus CLI
-0.7.10 and a WebGL2 browser. In a new binary crate, enable `three-d` on
-the component in `Cargo.toml`:
+Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, the Dioxus
+CLI and a WebGL2 browser. In a new binary crate, enable `three-d` on
+the component:
 
-```toml
-[dependencies]
-dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = { version = "0.1.0", default-features = false, features = ["three-d"] }
+```bash
+cargo add dioxus --no-default-features --features minimal,web
+cargo add dioxus-viewport --no-default-features --features three-d
 ```
 
 Copy the [triangle example](https://github.com/sagikazarmark/dioxus-viewport/blob/v0.1.0/crates/dioxus-viewport/examples/triangle.rs)

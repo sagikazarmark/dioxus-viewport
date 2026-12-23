@@ -6,14 +6,14 @@ Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
 
 ## Quick start
 
-For a native Rust 1.97+ application, use wgpu 26.0.1 and select a native
-backend. For example, to use Vulkan, set these dependencies in `Cargo.toml`:
+For a native Rust 1.97+ application, select a backend such as Vulkan.
+Use `cargo pkgid` to add the same `wgpu` release that Cargo resolved for
+`dioxus-viewport-wgpu` so the device and texture types match:
 
-```toml
-[dependencies]
-dioxus-viewport-core = "0.1.0"
-dioxus-viewport-wgpu = { version = "0.1.0", default-features = false }
-wgpu = { version = "=26.0.1", default-features = false, features = ["std", "wgsl", "vulkan"] }
+```bash
+cargo add dioxus-viewport-core
+cargo add dioxus-viewport-wgpu --no-default-features
+cargo add "$(cargo pkgid wgpu | cut -d'#' -f2)" --no-default-features --features std,wgsl,vulkan
 ```
 
 In your renderer, create one `Pipeline` per device and target format. This
@@ -57,8 +57,9 @@ draws and call `upload_scene` only when the scene changes.
 | `webgl` | | Use WebGL2 alone or as a fallback during WebGPU acquisition |
 
 On `wasm32`, `Web::new(canvas).await` takes ownership of a canvas surface.
-Enable at least one backend. For both, add `features = ["webgl"]` with
-defaults enabled. For WebGL2 alone, disable defaults and enable `webgl`.
+Enable at least one backend. For both, run
+`cargo add dioxus-viewport-wgpu --features webgl`. For WebGL2 alone, add
+`--no-default-features`.
 Fallback only applies before WebGPU connects; device loss requires a new
 canvas.
 

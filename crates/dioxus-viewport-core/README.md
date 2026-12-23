@@ -6,11 +6,10 @@ Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
 
 ## Quick start
 
-In a Rust 1.97+ binary crate, add the core crate to `Cargo.toml`:
+In a Rust 1.97+ binary crate, run:
 
-```toml
-[dependencies]
-dioxus-viewport-core = "0.1.0"
+```bash
+cargo add dioxus-viewport-core
 ```
 
 In `src/main.rs`, build a scene and pick the centre of a square top view:

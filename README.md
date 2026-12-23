@@ -33,7 +33,7 @@ Native Rust applications can use the scene core and wgpu renderer directly.
 
 ## Quick start
 
-Use Rust 1.97 or later, Dioxus CLI 0.7.10 and a browser with WebGPU or
+Use Rust 1.97 or later, the Dioxus CLI and a browser with WebGPU or
 WebGL2. WebGPU requires HTTPS or localhost.
 
 Add the WebAssembly target and create a new application:
@@ -42,14 +42,8 @@ Add the WebAssembly target and create a new application:
 rustup target add wasm32-unknown-unknown
 cargo new --bin viewer
 cd viewer
-```
-
-In `Cargo.toml`, fill in the existing `[dependencies]` section:
-
-```toml
-[dependencies]
-dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = "0.1.0"
+cargo add dioxus --no-default-features --features minimal,web
+cargo add dioxus-viewport
 ```
 
 In `src/main.rs`, create a triangle once with `use_hook`. Give the parent
@@ -128,13 +122,13 @@ Files stay in the browser tab.
 | `stl` | | Forward the core `stl` feature for `Mesh::binary_stl` |
 
 On `wasm32`, enable at least one renderer. To use only three-d, replace
-the quick start's `dioxus-viewport` dependency with:
+the quick start's `cargo add dioxus-viewport` command with:
 
-```toml
-dioxus-viewport = { version = "0.1.0", default-features = false, features = ["three-d"] }
+```bash
+cargo add dioxus-viewport --no-default-features --features three-d
 ```
 
-To compare both renderers, keep the defaults, add `features = ["three-d"]`
+To compare both renderers, run `cargo add dioxus-viewport --features three-d`
 and set `renderer: Renderer::ThreeD` on the second view. Give the component
 a new key when switching renderers on a mounted canvas.
 

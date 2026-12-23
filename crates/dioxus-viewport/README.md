@@ -6,14 +6,12 @@ Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
 
 ## Quick start
 
-Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, Dioxus CLI
-0.7.10 and a browser with WebGPU or WebGL2. In a new binary crate, add
-these dependencies to `Cargo.toml`:
+Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, the Dioxus
+CLI and a browser with WebGPU or WebGL2. In a new binary crate, run:
 
-```toml
-[dependencies]
-dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = "0.1.0"
+```bash
+cargo add dioxus --no-default-features --features minimal,web
+cargo add dioxus-viewport
 ```
 
 Copy the [triangle example](https://github.com/sagikazarmark/dioxus-viewport/blob/v0.1.0/crates/dioxus-viewport/examples/triangle.rs)
@@ -41,7 +39,7 @@ Give the parent a definite height so the canvas has space to fill.
 | `three-d` | | Add the experimental three-d WebGL2 renderer |
 | `stl` | | Enable `Mesh::binary_stl` through the core crate |
 
-With `default-features = false`, enable at least one renderer on `wasm32`.
+With `--no-default-features`, enable at least one renderer on `wasm32`.
 With only `three-d`, the component selects it automatically. With both
 renderers, set `renderer: Renderer::ThreeD` to override `Renderer::Wgpu`.
 Give the component a new key when switching renderers.
@@ -52,8 +50,11 @@ Give the component a new key when switching renderers.
 without a canvas. The default renderer falls back to WebGL2 if it cannot
 acquire a WebGPU adapter or device. After connection, initialization fails
 if `GPUCanvasContext.getConfiguration`, device error events or the device
-loss promise are unavailable. For those browsers, set
-`default-features = false, features = ["webgl"]` on the dependency.
+loss promise are unavailable. For those browsers, use WebGL2 alone:
+
+```bash
+cargo add dioxus-viewport --no-default-features --features webgl
+```
 
 ## Compatibility
 
