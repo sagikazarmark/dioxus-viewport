@@ -11,6 +11,9 @@ updates:
       # The wire format uses bincode 1. Version 3 is a compile_error! stub.
       - dependency-name: bincode
         update-types: ["version-update:semver-major"]
+      # Newer glam releases require migrating the camera projection and view APIs.
+      - dependency-name: glam
+        versions: [">=0.31"]
     groups:
       # Match the renderer and toolchain families before the catch-all group.
       wgpu: {patterns: ["wgpu", "wgpu-*", "naga"]}

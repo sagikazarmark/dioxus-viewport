@@ -45,9 +45,10 @@ let browser;
 try {
   const gpu=process.env.WEBGPU==='1';
   const headed=process.env.HEADED==='1';
-  // Select the WebGPU adapter directly. Forcing Vulkan on the compositor
-  // as well can destroy all three devices on reload in headless Chromium.
-  browser = await chromium.launch({executablePath:process.env.CHROME,headless:!headed,
+  // Use Playwright's matching Chromium and SwiftShader for WebGPU. Keep
+  // the pinned system Chromium for the WebGL renderer comparisons.
+  const executablePath = process.env.CHROME ?? (gpu ? undefined : process.env.VIEWPORT_WEBGL_CHROME);
+  browser = await chromium.launch({executablePath,headless:!headed,
     args:process.env.CHROME_ARGS?.split(' ') ?? [
       '--enable-unsafe-swiftshader','--use-angle=swiftshader',
       ...(gpu ? ['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader'] : []),

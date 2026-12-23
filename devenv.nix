@@ -21,6 +21,7 @@ in
   } // lib.optionalAttrs hostPlatform.isLinux {
     # Only the software rendering checks override the host's driver selection.
     VIEWPORT_MESA = "${webTools.mesa}";
+    VIEWPORT_WEBGL_CHROME = "${webTools.chromium}/bin/chromium";
   };
 
   languages.rust = {
@@ -52,9 +53,8 @@ in
       vulkan-loader
     ];
 
-  # The isolated renderer tests use system Chromium and the host Vulkan driver.
+  # Native renderer tests use the host Vulkan driver.
   enterShell = lib.optionalString hostPlatform.isLinux ''
-    export CHROME="''${CHROME:-${webTools.chromium}/bin/chromium}"
     export LD_LIBRARY_PATH="${vulkanLib}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   '';
 }
