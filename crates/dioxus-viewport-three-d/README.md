@@ -3,24 +3,23 @@
 **Render Dioxus Viewport scenes in a browser with the experimental three-d WebGL2 backend.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
-The `0.0.0` release reserves the name. Use a local checkout.
 
 ## Quick start
 
 Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, Dioxus CLI
-0.7.10 and a WebGL2 browser. In a new binary crate next to the
-`dioxus-viewport` checkout, enable `three-d` on the component in `Cargo.toml`:
+0.7.10 and a WebGL2 browser. In a new binary crate, enable `three-d` on
+the component in `Cargo.toml`:
 
 ```toml
 [dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport", default-features = false, features = ["three-d"] }
+dioxus-viewport = { version = "0.1.0", default-features = false, features = ["three-d"] }
 ```
 
-From the new crate, copy and run the triangle example:
+Copy the [triangle example](https://github.com/sagikazarmark/dioxus-viewport/blob/v0.1.0/crates/dioxus-viewport/examples/triangle.rs)
+into `src/main.rs`, then run:
 
 ```bash
-cp ../dioxus-viewport/crates/dioxus-viewport/examples/triangle.rs src/main.rs
 dx serve --platform web
 ```
 

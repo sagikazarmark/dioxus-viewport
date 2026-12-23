@@ -3,16 +3,14 @@
 **Build and pick 3D scenes on native and WebAssembly targets without Dioxus or a GPU.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
-The `0.0.0` release reserves the name. Use a local checkout.
 
 ## Quick start
 
-In a Rust 1.97+ binary crate next to the `dioxus-viewport` checkout, add
-the core crate to `Cargo.toml`:
+In a Rust 1.97+ binary crate, add the core crate to `Cargo.toml`:
 
 ```toml
 [dependencies]
-dioxus-viewport-core = { path = "../dioxus-viewport/crates/dioxus-viewport-core" }
+dioxus-viewport-core = "0.1.0"
 ```
 
 In `src/main.rs`, build a scene and pick the centre of a square top view:
