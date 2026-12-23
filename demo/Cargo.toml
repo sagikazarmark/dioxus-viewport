@@ -26,7 +26,7 @@ wgpu = ["dioxus-viewport/webgpu", "dioxus-viewport/webgl"]
 [dependencies]
 dioxus-viewport = { path = "../crates/dioxus-viewport", default-features = false, features = ["stl"] }
 
-glam = "0.30"
+glam = "0.33"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }

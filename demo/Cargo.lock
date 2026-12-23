@@ -647,7 +647,7 @@ dependencies = [
  "dioxus",
  "dioxus-code",
  "dioxus-viewport",
- "glam 0.30.10",
+ "glam 0.33.12",
  "web-sys",
 ]
 
@@ -1162,7 +1162,7 @@ name = "dioxus-viewport-core"
 version = "0.0.0"
 dependencies = [
  "bvh",
- "glam 0.30.10",
+ "glam 0.33.12",
 ]
 
 [[package]]
@@ -1529,9 +1529,9 @@ checksum = "37bfe73dc8ec21f54d181e5a60554327ec3f1c600c455a75ccbfc65d2106a6c4"
 
 [[package]]
 name = "gloo-events"
-version = "0.2.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27c26fb45f7c385ba980f5fa87ac677e363949e065a083722697ef1b2cc91e41"
+checksum = "5d378d6dc490f9f6ea823f9eced8d2eb2bc410ce75e56f63e13f5ac9cc70b091"
 dependencies = [
  "wasm-bindgen",
  "web-sys",
