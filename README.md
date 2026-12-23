@@ -174,8 +174,8 @@ fallback when adapter or device requests fail. On Linux, `just ci` also runs
 [CI](.github/workflows/ci.yaml) checks the feature matrix on Rust 1.97 and
 stable, rehearses installing the packaged crates offline, and runs Playwright
 and axe against the release gallery in local Wrangler.
-[Deploy](.github/workflows/deploy.yaml) runs independently on pushes to
-`main` and pull requests. Production and previews are [opt-in](demo/README.md#cloudflare-workers).
+[Deploy](.github/workflows/deploy.yaml) publishes the demo on pushes to
+`main` and creates [previews](demo/README.md#cloudflare-workers) for eligible pull requests.
 
 Once all four crates are registered, configure crates.io trusted publishing
 for `release.yaml` and the `crates` environment. Run the manual

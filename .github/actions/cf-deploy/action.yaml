@@ -1,5 +1,5 @@
 name: Deploy Cloudflare Worker
-description: Deploy the tested static assets with the project's installed cf CLI.
+description: Deploy the demo's static assets with the project's installed cf CLI.
 outputs:
   url:
     description: Production workers.dev URL.
@@ -10,8 +10,6 @@ runs:
     - name: Deploy production
       id: deploy
       shell: devenv shell -- bash -e {0}
-      env:
-        ENABLE_DEPLOYMENT: "yes"
       run: |
         output="$(mktemp)"
         trap 'rm -f "$output"' EXIT

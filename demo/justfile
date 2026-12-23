@@ -79,13 +79,8 @@ three-d:
     rm -rf target/dx/demo/release/web/public target/three-d/public
     dx bundle --locked --release --platform web --fullstack false --debug-symbols false --no-default-features --features three-d --out-dir target/three-d
 
-# Install the CLIs in a fresh checkout before authenticating to Cloudflare.
-[group("deployment")]
-prepare-cloudflare: install
-
 [group("deployment")]
 deploy:
-    @test "${ENABLE_DEPLOYMENT:-}" = "yes"
     @test -s dist/public/index.html
     ./node_modules/.bin/cf deploy dist/public
 
@@ -95,6 +90,6 @@ deploy:
 preview pull_request:
     #!/usr/bin/env bash
     set -euo pipefail
-    [[ "${ENABLE_PREVIEWS:-}" == yes && -s dist/public/index.html ]]
+    test -s dist/public/index.html
     [[ "$1" =~ ^[0-9]+$ ]]
     ./node_modules/.bin/cf previews deploy dist/public --preview-name="pr-$1"

@@ -62,32 +62,22 @@ capture the release gallery.
 `just demo build` writes `demo/dist/public`, including `_headers` and the
 CSS license notices. [CI](../.github/workflows/ci.yaml) tests the demo and
 validates the release bundle on pull requests and pushes to `main`.
-[Deploy](../.github/workflows/deploy.yaml) runs independently. When enabled,
-it builds and tests its own bundle without deployment credentials. The
-protected upload job downloads those static files and authenticates via STS.
+[Deploy](../.github/workflows/deploy.yaml) builds the demo directly in the
+production or preview job, then authenticates via Cloudflare STS.
 
 [`cloudflare.config.ts`](cloudflare.config.ts) configures the static-assets
 Worker `dioxus-viewport-demo` on workers.dev. SPA fallback handles direct
 visits to the example routes. [`wrangler.config.ts`](wrangler.config.ts)
 points local Wrangler at `dist/public`. The deploy recipes pass that directory
-explicitly to `cf` so only the tested site is packaged. Both CLIs are
+explicitly to `cf` so only the static site is packaged. Both CLIs are
 installed from the demo's npm lockfile.
 
-An authorized owner can upload the tested files with
-`ENABLE_DEPLOYMENT=yes just demo deploy` using an authenticated `cf`
-session. Keep the previous bundle for rollback.
+Pushes to `main` deploy to the `production` environment. Same-repository
+pull requests from non-bot users deploy a named preview `pr-<number>` through
+the `preview` environment. The workflow posts the preview URLs on the PR.
+Set `CLOUDFLARE_STS_URL` and configure the repository's `ci.deploy` scope.
 
-Uploads are off by default. To enable them, protect the relevant GitHub
-environments, restrict Cloudflare STS to the repository's `ci.deploy` scope,
-and set `CLOUDFLARE_STS_URL`. Set the following switches independently as
-repository variables so the build job can read them:
-
-- `ENABLE_DEPLOYMENT=yes` enables production on pushes to `main` through
-  the `production` environment.
-- `ENABLE_PREVIEWS=yes` enables `just demo preview <pr>` for
-  same-repository pull requests opened by people through the `preview`
-  environment. Require reviewer approval before issuing credentials.
-  Deploy uses the base branch's tooling and Cloudflare configuration,
-  deploys a named preview `pr-<number>` and comments with the preview URLs.
+With an authenticated `cf` session, run `just demo deploy` or
+`just demo preview <pr>` after `just demo build`.
 
 The local Wrangler process never uploads the bundle.
