@@ -17,7 +17,7 @@ wire = ["dep:bincode", "dep:serde"]
 [dependencies]
 bincode = { version = "1.3.3", optional = true }
 bvh = { version = "=0.13.0", default-features = false, features = ["std"] }
-glam = "0.30"
+glam = "0.33"
 serde = { version = "1", features = ["derive"], optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
