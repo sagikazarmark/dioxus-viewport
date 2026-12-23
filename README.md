@@ -103,7 +103,7 @@ to zoom. With the canvas focused, press **F** to fit or **Home** to reset.
 | [Linked viewer](demo/src/examples/viewer.rs) | Coordinate selection, inspection and edits across three views | [Move a part](https://dioxus-viewport-demo.dioxus.cc/linked) |
 | [Renderers](demo/src/examples/renderers.rs) | Show one scene with wgpu and three-d | [Compare views](https://dioxus-viewport-demo.dioxus.cc/renderers) |
 
-[Run the gallery locally](demo/README.md#quick-start) or open a binary STL
+[Run the gallery locally](demo/README.md#run-locally) or open a binary STL
 up to 4 MiB in the [playground](https://dioxus-viewport-demo.dioxus.cc/playground).
 Files stay in the browser tab.
 

@@ -1,29 +1,23 @@
 # Dioxus Viewport demo
 
-**Try [Dioxus Viewport](../README.md) in the [live gallery](https://dioxus-viewport-demo.dioxus.cc/) and see the Rust code behind each view.**
+**Inspect a 3D assembly from several angles with [Dioxus Viewport](../README.md).**
 
 Use a browser with WebGPU or WebGL2. The three-d comparison needs WebGL2.
-Drag to orbit, scroll to zoom, or click a face to select it. Switch between
-**Demo** and **Source** without losing the scene. The triangle shows both
-panes together.
 
-## Quick start
+[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Project](../README.md) · [Documentation](../README.md#documentation)
 
-To run the gallery locally, install [devenv](https://devenv.sh/getting-started/).
-From the repository root, start the Dioxus Web server and stylesheet watcher:
+[![A hub surrounded by eight collars, with controls for separating the parts and showing edges](../docs/images/preview.png)](https://dioxus-viewport-demo.dioxus.cc/)
 
-```bash
-devenv up demo:serve
-```
+## Try it
 
-Open <http://127.0.0.1:8080> and click **Explode** to separate the assembly.
-If the port is busy, run `devenv processes list` in another terminal to find
-the allocated port. The [demo module](_devenv.nix) also sets
-`PLAYWRIGHT_BASE_URL` in `devenv shell` to the gallery address.
+1. Open the [assembly](https://dioxus-viewport-demo.dioxus.cc/). Drag to orbit and scroll to zoom.
+2. Click **Explode** to separate the parts, then select a face.
+3. Switch to **Source** and back to **Demo**. The scene keeps your changes.
+4. Open [Linked views](https://dioxus-viewport-demo.dioxus.cc/linked) and select a part in one view. Look for the same selection in the other two.
 
 ## Examples
 
-| Example | Try it | Source |
+| Example | What to try | Source |
 |---|---|---|
 | [First triangle](https://dioxus-viewport-demo.dioxus.cc/triangle) | Select a face in a top view | [Triangle](src/examples/triangle.rs) |
 | [Assembly](https://dioxus-viewport-demo.dioxus.cc/) | Move several instances of one mesh | [Assembly](src/examples/assembly.rs) |
@@ -33,8 +27,24 @@ the allocated port. The [demo module](_devenv.nix) also sets
 | [Lighting and antialiasing](https://dioxus-viewport-demo.dioxus.cc/appearance) | Compare wgpu settings, memory and CPU submission time | [Appearance](src/compare.rs) |
 | [STL playground](https://dioxus-viewport-demo.dioxus.cc/playground) | Load a binary STL up to 4 MiB and move two copies independently | [Viewer](src/examples/viewer.rs) |
 
-Files stay in the browser tab. [Routes](src/app.rs) open the same
-[pages](src/pages.rs) locally and in the hosted gallery.
+STL files stay in the browser tab.
+
+## Run locally
+
+Install [devenv](https://devenv.sh/getting-started/) and run this from the
+repository root:
+
+```bash
+devenv up demo:serve
+```
+
+Open <http://127.0.0.1:8080> to see the assembly. If the port is busy, run
+`devenv processes list` in another terminal to find the allocated port.
+
+## Further reading
+
+- [Draw your first triangle](../README.md#quick-start)
+- [Work with scenes](../README.md#working-with-scenes)
 
 ## Acknowledgements
 
