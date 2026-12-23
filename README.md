@@ -9,10 +9,7 @@ Use `Viewport` to inspect indexed triangle meshes in a browser canvas.
 Link several views to select a face or move parts from different angles.
 Native Rust applications can use the scene core and wgpu renderer directly.
 
-The only versions on crates.io are `0.0.0` name reservations. Try the
-gallery or use a local checkout for the [quick start](#quick-start).
-
-[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Examples](demo/README.md#examples) · [Documentation](#documentation)
+[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Quick start](#quick-start) · [Examples](demo/README.md#examples) · [Documentation](#documentation)
 
 [![A 3D assembly with a central hub and eight collars, with controls for exploding the assembly and toggling edges](docs/images/preview.png)](https://dioxus-viewport-demo.dioxus.cc/)
 
@@ -29,16 +26,17 @@ gallery or use a local checkout for the [quick start](#quick-start).
 
 | Crate | Description | Version | Documentation |
 |---|---|---|---|
-| [`dioxus-viewport`](crates/dioxus-viewport/) | Start here for the Dioxus Web component | *Unreleased* | [Component guide](crates/dioxus-viewport/README.md) |
-| [`dioxus-viewport-core`](crates/dioxus-viewport-core/) | Validate meshes, fit cameras and pick faces without a GPU | *Unreleased* | [Scene guide](crates/dioxus-viewport-core/README.md) |
-| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/) | Render to a browser canvas or native texture | *Unreleased* | [Pipeline guide](crates/dioxus-viewport-wgpu/README.md) |
-| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/) | Try the experimental three-d WebGL2 renderer | *Unreleased* | [Renderer guide](crates/dioxus-viewport-three-d/README.md) |
+| [`dioxus-viewport`](crates/dioxus-viewport/) | Start here for the Dioxus Web component | [0.1.0](https://crates.io/crates/dioxus-viewport/0.1.0) | [Component guide](crates/dioxus-viewport/README.md) |
+| [`dioxus-viewport-core`](crates/dioxus-viewport-core/) | Validate meshes, fit cameras and pick faces without a GPU | [0.1.0](https://crates.io/crates/dioxus-viewport-core/0.1.0) | [Scene guide](crates/dioxus-viewport-core/README.md) |
+| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/) | Render to a browser canvas or native texture | [0.1.0](https://crates.io/crates/dioxus-viewport-wgpu/0.1.0) | [Pipeline guide](crates/dioxus-viewport-wgpu/README.md) |
+| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/) | Try the experimental three-d WebGL2 renderer | [0.1.0](https://crates.io/crates/dioxus-viewport-three-d/0.1.0) | [Renderer guide](crates/dioxus-viewport-three-d/README.md) |
 
 ## Quick start
 
 Use Rust 1.97 or later, Dioxus CLI 0.7.10 and a browser with WebGPU or
-WebGL2. WebGPU requires HTTPS or localhost. From the directory containing
-your `dioxus-viewport` checkout, create a sibling application:
+WebGL2. WebGPU requires HTTPS or localhost.
+
+Add the WebAssembly target and create a new application:
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -51,7 +49,7 @@ In `Cargo.toml`, fill in the existing `[dependencies]` section:
 ```toml
 [dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport" }
+dioxus-viewport = "0.1.0"
 ```
 
 In `src/main.rs`, create a triangle once with `use_hook`. Give the parent
@@ -133,7 +131,7 @@ On `wasm32`, enable at least one renderer. To use only three-d, replace
 the quick start's `dioxus-viewport` dependency with:
 
 ```toml
-dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport", default-features = false, features = ["three-d"] }
+dioxus-viewport = { version = "0.1.0", default-features = false, features = ["three-d"] }
 ```
 
 To compare both renderers, keep the defaults, add `features = ["three-d"]`

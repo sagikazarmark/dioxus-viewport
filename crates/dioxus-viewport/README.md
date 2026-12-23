@@ -3,24 +3,23 @@
 **Display indexed meshes in Dioxus Web and share camera, selection and editing controls across canvases.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
-The `0.0.0` release reserves the name. Use a local checkout.
 
 ## Quick start
 
 Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, Dioxus CLI
-0.7.10 and a browser with WebGPU or WebGL2. In a new binary crate next to
-the `dioxus-viewport` checkout, add these dependencies to `Cargo.toml`:
+0.7.10 and a browser with WebGPU or WebGL2. In a new binary crate, add
+these dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
-dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport" }
+dioxus-viewport = "0.1.0"
 ```
 
-From the new crate, copy the [triangle app](examples/triangle.rs) and serve it:
+Copy the [triangle example](https://github.com/sagikazarmark/dioxus-viewport/blob/v0.1.0/crates/dioxus-viewport/examples/triangle.rs)
+into `src/main.rs`, then run:
 
 ```bash
-cp ../dioxus-viewport/crates/dioxus-viewport/examples/triangle.rs src/main.rs
 dx serve --platform web
 ```
 

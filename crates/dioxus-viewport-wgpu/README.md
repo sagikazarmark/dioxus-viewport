@@ -3,18 +3,16 @@
 **Render scenes to a native wgpu texture or a browser canvas and reuse uploaded geometry across frames.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
-The `0.0.0` release reserves the name. Use a local checkout.
 
 ## Quick start
 
-For a native Rust 1.97+ application next to the `dioxus-viewport` checkout,
-use wgpu 26.0.1 and select a native backend in your application. For example,
-to use Vulkan, set these dependencies in `Cargo.toml`:
+For a native Rust 1.97+ application, use wgpu 26.0.1 and select a native
+backend. For example, to use Vulkan, set these dependencies in `Cargo.toml`:
 
 ```toml
 [dependencies]
-dioxus-viewport-core = { path = "../dioxus-viewport/crates/dioxus-viewport-core" }
-dioxus-viewport-wgpu = { path = "../dioxus-viewport/crates/dioxus-viewport-wgpu", default-features = false }
+dioxus-viewport-core = "0.1.0"
+dioxus-viewport-wgpu = { version = "0.1.0", default-features = false }
 wgpu = { version = "=26.0.1", default-features = false, features = ["std", "wgsl", "vulkan"] }
 ```
 
