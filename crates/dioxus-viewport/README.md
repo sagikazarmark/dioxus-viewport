@@ -1,19 +1,65 @@
-# Dioxus Viewport
+# dioxus-viewport
 
-Interactive indexed triangles for Dioxus Web 0.7.10. See `examples/triangle.rs`
-for a complete app. Give the parent a definite height. Use `prelude::*`,
-create `Mesh::indexed(positions, triangles, normals)?`, then wrap
-`Scene::try_single(mesh)?` in `Geometry::from` once per scene change.
-WebGPU with WebGL2 fallback during acquisition is the default. After a
-WebGPU connection, missing `GPUCanvasContext.getConfiguration`, device
-error events or the loss promise will fail initialization. Build with
-`default-features = false, features = ["webgl"]` for those browsers.
-Disable defaults to choose
-`webgpu`, `webgl` or `three-d` alone. At least one is required for wasm32.
-With default features plus `three-d`, use `renderer: Renderer::ThreeD`
-for a WebGL2 canvas next to `Renderer::Wgpu`. Give the component a new key
-when switching renderers. With only `three-d`, it is selected automatically.
-Enable `stl` for binary STL import. Native builds expose data types only.
+**Display indexed meshes in Dioxus Web and share camera, selection and editing controls across canvases.**
+
+Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
+The `0.0.0` release reserves the name. Use a local checkout.
+
+## Quick start
+
+Use Rust 1.97 or later with the `wasm32-unknown-unknown` target, Dioxus CLI
+0.7.10 and a browser with WebGPU or WebGL2. In a new binary crate next to
+the `dioxus-viewport` checkout, add these dependencies to `Cargo.toml`:
+
+```toml
+[dependencies]
+dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
+dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport" }
+```
+
+From the new crate, copy the [triangle app](examples/triangle.rs) and serve it:
+
+```bash
+cp ../dioxus-viewport/crates/dioxus-viewport/examples/triangle.rs src/main.rs
+dx serve --platform web
+```
+
+Open the local URL and click the triangle to highlight it. The example uses
+`Mesh::indexed` and `Scene::try_single` to build `Geometry` once in `use_hook`.
+Give the parent a definite height so the canvas has space to fill.
+
+## Examples
+
+- [Linked viewer](https://dioxus-viewport-demo.dioxus.cc/linked) — Select a face in three views and move a part.
+- [Renderer comparison](https://dioxus-viewport-demo.dioxus.cc/renderers) — Share a camera between wgpu and three-d.
+
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `webgpu` | ✅ | Prefer WebGPU through wgpu over HTTPS or on localhost |
+| `webgl` | ✅ | Use WebGL2 through wgpu, including fallback during WebGPU acquisition |
+| `three-d` | | Add the experimental three-d WebGL2 renderer |
+| `stl` | | Enable `Mesh::binary_stl` through the core crate |
+
+With `default-features = false`, enable at least one renderer on `wasm32`.
+With only `three-d`, the component selects it automatically. With both
+renderers, set `renderer: Renderer::ThreeD` to override `Renderer::Wgpu`.
+Give the component a new key when switching renderers.
+
+## Platform support
+
+`Viewport` requires Dioxus Web. Native builds expose data types and controls
+without a canvas. The default renderer falls back to WebGL2 if it cannot
+acquire a WebGPU adapter or device. After connection, initialization fails
+if `GPUCanvasContext.getConfiguration`, device error events or the device
+loss promise are unavailable. For those browsers, set
+`default-features = false, features = ["webgl"]` on the dependency.
+
+## Compatibility
+
+The component pins Dioxus 0.7.10. The workspace uses Rust 1.100.1 and
+`wasm-bindgen-cli` 0.2.130 to match `wasm-bindgen`.
 
 ## Linked views
 
@@ -73,20 +119,6 @@ and backing dimensions, actual samples, and gesture state. Call
 change. `onerror` reports surface failures. Retry creates a fresh canvas;
 reduced retry requests half scale with MSAA and shadows disabled. Remount
 to clear that override.
-
-## Installation
-
-For local use install Rust 1.100.1 with wasm32-unknown-unknown, Dioxus CLI
-0.7.10 and wasm-bindgen-cli 0.2.130. The declared Rust floor is 1.97.
-To install from a registry containing the four packages:
-
-```console
-cargo add dioxus@=0.7.10 --no-default-features --features minimal,web
-cargo add dioxus-viewport
-```
-
-Copy the example into `src/main.rs` and check with
-`cargo check --target wasm32-unknown-unknown`.
 
 ## License
 
