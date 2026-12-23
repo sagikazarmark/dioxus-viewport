@@ -2,7 +2,7 @@
   "name": "viewport-browser-checks",
   "private": true,
   "devDependencies": {
-    "playwright": "1.64.1",
+    "playwright": "1.66.0",
     "pngjs": "7.0.0"
   }
 }
