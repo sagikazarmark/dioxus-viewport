@@ -45,10 +45,13 @@ let browser;
 try {
   const gpu=process.env.WEBGPU==='1';
   const headed=process.env.HEADED==='1';
+  // Select the WebGPU adapter directly. Forcing Vulkan on the compositor
+  // as well can destroy all three devices on reload in headless Chromium.
   browser = await chromium.launch({executablePath:process.env.CHROME,headless:!headed,
-    args:process.env.CHROME_ARGS?.split(' ') ?? (gpu ?
-      ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=vulkan']:
-      ['--enable-unsafe-swiftshader','--use-angle=swiftshader'])});
+    args:process.env.CHROME_ARGS?.split(' ') ?? [
+      '--enable-unsafe-swiftshader','--use-angle=swiftshader',
+      ...(gpu ? ['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader'] : []),
+    ]});
   const dpr=Number(process.env.DPR??1);
   const page = await browser.newPage({viewport:{width:1280,height:840},deviceScaleFactor:dpr});
   const errors = [];

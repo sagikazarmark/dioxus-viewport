@@ -4,6 +4,13 @@ updates:
     directories: ["/", "/demo"]
     schedule: {interval: daily}
     cooldown: {default-days: 7}
+    ignore:
+      # Major wgpu releases require a renderer port.
+      - dependency-name: wgpu
+        update-types: ["version-update:semver-major"]
+      # The wire format uses bincode 1. Version 3 is a compile_error! stub.
+      - dependency-name: bincode
+        update-types: ["version-update:semver-major"]
     groups:
       # Match the renderer and toolchain families before the catch-all group.
       wgpu: {patterns: ["wgpu", "wgpu-*", "naga"]}
@@ -14,6 +21,12 @@ updates:
     directories: ["/", "/demo"]
     schedule: {interval: daily}
     cooldown: {default-days: 7}
+    # Update Playwright minor versions together with the browser driver in devenv.
+    ignore:
+      - dependency-name: playwright
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@playwright/test"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       playwright: {patterns: ["playwright", "playwright-*", "@playwright/*", "@axe-core/playwright"]}
       npm: {patterns: ["*"]}

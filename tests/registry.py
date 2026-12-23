@@ -27,7 +27,11 @@ pkg = Path(json.loads(subprocess.check_output(
     ["cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"]
 ))["target_directory"]) / "package"
 cache = Path(os.environ.get("CARGO_HOME", Path.home()/".cargo")) / "registry"
-env = {k:v for k,v in os.environ.items() if not k.startswith("CARGO_")}
+# Keep devenv's target linker (Clang on Linux) when isolating Cargo's registry.
+env = {
+    k: v for k, v in os.environ.items()
+    if not k.startswith("CARGO_") or (k.startswith("CARGO_TARGET_") and k.endswith("_LINKER"))
+}
 env.update(CARGO_HOME=str(stage/"cargo"), CARGO_NET_OFFLINE="true",
            CARGO_PROFILE_DEV_DEBUG="0", CARGO_INCREMENTAL="0", CARGO_BUILD_JOBS="4")
 # The isolated consumer must use the same toolchain as the workspace.

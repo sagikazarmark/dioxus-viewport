@@ -23,10 +23,10 @@ export default defineConfig({
     viewport: { width: 1440, height: 940 },
     channel: "chromium",
     launchOptions: {
-      args: webgpu
-        ? ["--enable-unsafe-swiftshader", "--use-angle=vulkan", "--use-vulkan=swiftshader",
-           "--enable-features=Vulkan", "--enable-unsafe-webgpu"]
-        : ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+      args: [
+        "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
+        ...(webgpu ? ["--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader"] : []),
+      ],
     },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
