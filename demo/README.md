@@ -1,83 +1,53 @@
 # Dioxus Viewport demo
 
-This Dioxus Web gallery pairs each example with its Rust source. The scene,
-camera, and STL parser run in the browser. The layout uses Tailwind CSS and
-daisyUI and is adapted from [Schemaform](https://github.com/sagikazarmark/schemaform)
-and [Dioform](https://github.com/sagikazarmark/dioform).
+**Inspect a 3D assembly from several angles with [Dioxus Viewport](../README.md).**
 
-## Development
+Use a browser with WebGPU or WebGL2. The three-d comparison needs WebGL2.
 
-Start the Dioxus server and stylesheet watcher from the repository root:
+[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Project](../README.md) · [Documentation](../README.md#documentation)
 
-```console
-devenv up demo:serve
-```
+[![A hub surrounded by eight collars, with controls for separating the parts and showing edges](../docs/images/preview.png)](https://dioxus-viewport-demo.dioxus.cc/)
 
-The [demo module](_devenv.nix) builds the stylesheet before starting the
-watcher. It allocates a port starting at 8080. Open a second terminal and
-run `devenv shell` from the repository root. `PLAYWRIGHT_BASE_URL` contains
-the address of the running gallery.
+## Try it
 
-| Command | Result |
-| --- | --- |
-| `just demo test` | Run native assembly tests and lint all three Web builds |
-| `just demo e2e` | Run Playwright and axe against the running gallery |
-| `WEBGPU=1 just demo e2e` | Exercise software WebGPU alongside three-d WebGL2 |
-| `just demo screenshots` | Capture all routes at three sizes in `demo/build/screenshots` |
-| `just demo build` | Bundle the release gallery into `demo/dist/public` |
-| `just demo worker-test` | Run Playwright against the existing bundle in local Wrangler |
-| `just demo dry-run` | Build and validate the Worker without uploading |
-
-Both browser recipes forward Playwright arguments. For example, run
-`just demo e2e --grep 'deep links'` or `just demo screenshots --project mobile`.
-The accessibility tests scan every example in light and dark themes.
-Reports, including axe violations, traces and videos on failure, go to
-`demo/build/playwright`.
+1. Open the [assembly](https://dioxus-viewport-demo.dioxus.cc/). Drag to orbit and scroll to zoom.
+2. Click **Explode** to separate the parts, then select a face.
+3. Switch to **Source** and back to **Demo**. The scene keeps your changes.
+4. Open [Linked views](https://dioxus-viewport-demo.dioxus.cc/linked) and select a part in one view. Look for the same selection in the other two.
 
 ## Examples
 
-`/` opens an assembly. `/triangle` shows the minimum mesh setup.
-`/linked`, `/tools` and `/playground` use the three-view editor, with the
-inspection controls expanded on `/tools`. `/renderers` links wgpu and
-three-d in one scene. `/appearance` compares wgpu quality settings.
-Switch between **Demo** and **Source** without losing the current scene.
-The triangle shows both panes together. `src/app.rs` defines routes,
-`src/pages.rs` composes the pages, and `src/examples/` holds the live code.
+| Example | What to try | Source |
+|---|---|---|
+| [First triangle](https://dioxus-viewport-demo.dioxus.cc/triangle) | Select a face in a top view | [Triangle](src/examples/triangle.rs) |
+| [Assembly](https://dioxus-viewport-demo.dioxus.cc/) | Move several instances of one mesh | [Assembly](src/examples/assembly.rs) |
+| [Linked views](https://dioxus-viewport-demo.dioxus.cc/linked) | Share selection across three independent cameras | [Viewer](src/examples/viewer.rs) |
+| [Inspection tools](https://dioxus-viewport-demo.dioxus.cc/tools) | Measure between surface hits or isolate a part | [Viewer](src/examples/viewer.rs) |
+| [wgpu vs three-d](https://dioxus-viewport-demo.dioxus.cc/renderers) | Compare two renderers with the same camera and selection | [Renderers](src/examples/renderers.rs) |
+| [Lighting and antialiasing](https://dioxus-viewport-demo.dioxus.cc/appearance) | Compare wgpu settings, memory and CPU submission time | [Appearance](src/compare.rs) |
+| [STL playground](https://dioxus-viewport-demo.dioxus.cc/playground) | Load a binary STL up to 4 MiB and move two copies independently | [Viewer](src/examples/viewer.rs) |
 
-## Cloudflare Workers
+STL files stay in the browser tab.
 
-Build and test the production bundle locally:
+## Run locally
 
-```console
-devenv shell -- just demo build
-devenv shell -- just demo worker-test
+Install [devenv](https://devenv.sh/getting-started/) and run this from the
+repository root:
+
+```bash
+devenv up demo:serve
 ```
 
-`worker-test` starts `demo:worker` through devenv, waits for Wrangler, and
-stops what it started. To browse the same bundle, run `devenv up demo:worker`
-from the repository root. The default port is 8787. With the Worker running,
-use `DEMO_WORKER=1 just demo screenshots` in a fresh `devenv shell` to
-capture the release gallery.
+Open <http://127.0.0.1:8080> to see the assembly. If the port is busy, run
+`devenv processes list` in another terminal to find the allocated port.
 
-`just demo build` writes `demo/dist/public`, including `_headers` and the
-CSS license notices. [CI](../.github/workflows/ci.yaml) tests the demo and
-validates the release bundle on pull requests and pushes to `main`.
-[Deploy](../.github/workflows/deploy.yaml) builds the demo directly in the
-production or preview job, then authenticates via Cloudflare STS.
+## Further reading
 
-[`cloudflare.config.ts`](cloudflare.config.ts) configures the static-assets
-Worker `dioxus-viewport-demo` on workers.dev. SPA fallback handles direct
-visits to the example routes. [`wrangler.config.ts`](wrangler.config.ts)
-points local Wrangler at `dist/public`. The deploy recipes pass that directory
-explicitly to `cf` so only the static site is packaged. Both CLIs are
-installed from the demo's npm lockfile.
+- [Draw your first triangle](../README.md#quick-start)
+- [Work with scenes](../README.md#working-with-scenes)
 
-Pushes to `main` deploy to the `production` environment. Same-repository
-pull requests from non-bot users deploy a named preview `pr-<number>` through
-the `preview` environment. The workflow posts the preview URLs on the PR.
-Both jobs request the repository's `ci.deploy` scope from Cloudflare STS.
+## Acknowledgements
 
-With an authenticated `cf` session, run `just demo deploy` or
-`just demo preview <pr>` after `just demo build`.
-
-The local Wrangler process never uploads the bundle.
+The layout adapts [Schemaform](https://github.com/sagikazarmark/schemaform)
+and [Dioform](https://github.com/sagikazarmark/dioform). The gallery includes
+the [Tailwind CSS and daisyUI license notices](https://dioxus-viewport-demo.dioxus.cc/css-licenses.txt).

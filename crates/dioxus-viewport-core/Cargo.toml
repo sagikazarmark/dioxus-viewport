@@ -8,7 +8,6 @@ license.workspace = true
 repository.workspace = true
 keywords = ["3d", "mesh", "picking", "bvh", "stl"]
 categories = ["graphics", "rendering", "wasm"]
-include = ["src/**", "tests/**", "examples/**", "README.md", "LICENSE-*"]
 
 [features]
 stl = []
@@ -29,3 +28,6 @@ required-features = ["wire", "stl"]
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true

@@ -8,7 +8,6 @@ license.workspace = true
 repository.workspace = true
 keywords = ["wgpu", "webgl", "webgpu", "3d", "mesh"]
 categories = ["graphics", "rendering", "wasm"]
-include = ["src/**", "README.md", "LICENSE-*"]
 
 [features]
 default = ["webgpu"]
@@ -22,11 +21,11 @@ bytemuck = { version = "1", features = ["derive"] }
 wgpu = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-gloo-events = "0.3"
+gloo-events = { workspace = true }
 js-sys = "0.3"
 wasm-bindgen = { workspace = true }
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = [
+web-sys = { workspace = true, features = [
     "EventTarget",
     "HtmlCanvasElement",
     "Navigator",
@@ -39,8 +38,9 @@ dioxus-viewport-core = { workspace = true, features = ["wire"] }
 
 pollster = "1.0"
 
-[package.metadata.docs.rs]
-targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
-
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]

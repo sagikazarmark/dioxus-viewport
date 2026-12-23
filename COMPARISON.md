@@ -61,7 +61,7 @@ between counts alone cannot identify which poses reached the display.
 Run `just compare` in the workspace shell. It builds both demos and runs
 order B. To repeat order A against those bundles:
 
-```sh
+```bash
 node tests/browser.mjs demo/target/three-d/public three-d measure
 node tests/browser.mjs demo/target/wgpu/public wgpu measure
 ```
