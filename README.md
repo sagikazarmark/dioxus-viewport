@@ -3,53 +3,48 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/dioxus-viewport/ci.yaml?branch=main&style=flat-square&label=CI)](https://github.com/sagikazarmark/dioxus-viewport/actions/workflows/ci.yaml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/dioxus-viewport/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/dioxus-viewport)
 
-**Interactive 3D views for [Dioxus](https://dioxuslabs.com) Web. Orbit a
-model, select a face, and move parts across linked views.**
+**Add interactive 3D model views to your [Dioxus](https://dioxuslabs.com) Web app.**
 
-Dioxus Viewport displays indexed triangle meshes in a browser canvas. Start
-with a single `Viewport` or share camera and selection signals between
-canvases. You can also use the scene and rendering packages independently
-of Dioxus.
+Use `Viewport` to inspect indexed triangle meshes in a browser canvas.
+Link several views to select a face or move parts from different angles.
+Native Rust applications can use the scene core and wgpu renderer directly.
 
-| Package | What it does |
-| --- | --- |
-| [`dioxus-viewport`](crates/dioxus-viewport/README.md) | Provides the Dioxus Web component, camera controls, selection, overlays, and transform handles. |
-| [`dioxus-viewport-core`](crates/dioxus-viewport-core/README.md) | Validates meshes, places instances, fits cameras, and accelerates ray picking on native and WebAssembly targets. |
-| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/README.md) | Caches geometry and renders to a browser canvas or a texture supplied by a native wgpu application. |
-| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/README.md) | Provides an experimental WebGL2 renderer using three-d. |
+The only versions on crates.io are `0.0.0` name reservations. Try the
+gallery or use a local checkout for the [quick start](#quick-start).
+
+[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Examples](demo/README.md#examples) · [Documentation](#documentation)
 
 ## Features
 
-- **Navigation:** orbit, pan, and zoom with a pointer, touch, or keyboard.
-  Switch between orthographic and perspective views or jump to one of 26
-  orientations with `OrientationCube`.
-- **Linked views:** share a camera to compare renderers side by side, or
-  share only the selection to inspect the same face from different angles.
-- **Assemblies:** reuse one mesh across multiple instances with independent
-  transforms, colors, and visibility. Reposition parts without rebuilding
-  their triangle indexes.
-- **Inspection:** highlight faces, show feature edges, measure between
-  surface hits, and display grids, markers, and dimensions. Enable the
-  `stl` feature to read binary STL files.
-- **Manipulation:** translate and rotate parts with handles. Optional
-  snapping rounds movement to 1 mm or 15°. The application controls
-  editing, cancellation, and undo.
+- 🧭 **Navigation** — Orbit, pan and zoom with a pointer, touch or keyboard. Jump to 26 orientations with `OrientationCube`.
+- 🔗 **Linked views** — Share a camera across canvases or inspect the same selection from different angles.
+- 🧩 **Assemblies** — Reuse meshes with independent transforms, colors and visibility without rebuilding triangle indexes.
+- 📐 **Inspection** — Highlight faces and edges, measure between surface hits and add grids, markers and dimensions.
+- 🛠️ **Transform handles** — Translate or rotate parts with optional 1 mm or 15° snapping. Your app controls edits, cancellation and undo.
+- 📂 **Binary STL** — Load a local model directly in the browser.
 
-## Status
+## Crates
 
-The four packages are released together. Version `0.0.0` is reserved for
-initial registration. The component targets Dioxus Web 0.7.10. Native
-applications can use the scene core and wgpu pipeline directly.
+| Crate | Description | Version | Documentation |
+|---|---|---|---|
+| [`dioxus-viewport`](crates/dioxus-viewport/) | Start here for the Dioxus Web component | *Unreleased* | [Component guide](crates/dioxus-viewport/README.md) |
+| [`dioxus-viewport-core`](crates/dioxus-viewport-core/) | Validate meshes, fit cameras and pick faces without a GPU | *Unreleased* | [Scene guide](crates/dioxus-viewport-core/README.md) |
+| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/) | Render to a browser canvas or native texture | *Unreleased* | [Pipeline guide](crates/dioxus-viewport-wgpu/README.md) |
+| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/) | Try the experimental three-d WebGL2 renderer | *Unreleased* | [Renderer guide](crates/dioxus-viewport-three-d/README.md) |
 
-The default renderer tries WebGPU first and falls back to WebGL2 if it
-cannot acquire an adapter or device. WebGPU requires HTTPS or localhost.
-See the [renderer comparison](COMPARISON.md) for the differences between
-the two WebGL2 implementations.
+## Quick start
 
-## Quick Start
+Use Rust 1.97 or later, Dioxus CLI 0.7.10 and a browser with WebGPU or
+WebGL2. WebGPU requires HTTPS or localhost. From the directory containing
+your `dioxus-viewport` checkout, create a sibling application:
 
-In a Dioxus Web application next to this checkout, add these dependencies
-to `Cargo.toml`:
+```bash
+rustup target add wasm32-unknown-unknown
+cargo new --bin viewer
+cd viewer
+```
+
+In `Cargo.toml`, fill in the existing `[dependencies]` section:
 
 ```toml
 [dependencies]
@@ -57,8 +52,8 @@ dioxus = { version = "=0.7.10", default-features = false, features = ["minimal",
 dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport" }
 ```
 
-Create a triangle once with `use_hook` and give its parent a height. The
-viewport fills the available space.
+In `src/main.rs`, create a triangle once with `use_hook`. Give the parent
+a height so the viewport has space to fill.
 
 ```rust
 use dioxus::prelude::*;
@@ -87,15 +82,97 @@ fn app() -> Element {
 }
 ```
 
-Run `dx serve --platform web` with the `wasm32-unknown-unknown` target
-installed. Drag to orbit, Shift-drag to pan, and scroll to zoom. Click the
-triangle to select it or empty space to clear the selection. With the
-canvas focused, press **F** to fit the model or **Home** to reset the view.
+Run the app from `viewer`:
 
-See the [complete triangle example](crates/dioxus-viewport/examples/triangle.rs)
-for a `main.rs` that also builds on a native target.
+```bash
+dx serve --platform web
+```
 
-## Working with Scenes
+Open the local URL and click the triangle to highlight it. Click empty
+space to clear the selection. Drag to orbit, Shift-drag to pan and scroll
+to zoom. With the canvas focused, press **F** to fit or **Home** to reset.
+
+## Examples
+
+| Example | Description | Demo |
+|---|---|---|
+| [Triangle](crates/dioxus-viewport/examples/triangle.rs) | A complete Web app with a native build stub | [Pick a face](https://dioxus-viewport-demo.dioxus.cc/triangle) |
+| [Assembly](demo/src/examples/assembly.rs) | Place multiple copies of a mesh | [Explode the assembly](https://dioxus-viewport-demo.dioxus.cc/) |
+| [Linked viewer](demo/src/examples/viewer.rs) | Coordinate selection, inspection and edits across three views | [Move a part](https://dioxus-viewport-demo.dioxus.cc/linked) |
+| [Renderers](demo/src/examples/renderers.rs) | Show one scene with wgpu and three-d | [Compare views](https://dioxus-viewport-demo.dioxus.cc/renderers) |
+
+[Run the gallery locally](demo/README.md#quick-start) or open a binary STL
+up to 4 MiB in the [playground](https://dioxus-viewport-demo.dioxus.cc/playground).
+Files stay in the browser tab.
+
+## Documentation
+
+| I want to… | Start here |
+|---|---|
+| Build an assembly or group triangles into faces | [Working with scenes](#working-with-scenes) |
+| Share camera and selection signals | [Linked views](crates/dioxus-viewport/README.md#linked-views) |
+| Handle dimensions, dragging and cancellation | [Inspection and editing](crates/dioxus-viewport/README.md#inspection-and-editing) |
+| Choose a WebGL2 implementation | [Renderer comparison](COMPARISON.md) |
+| Tune rendering quality and memory | [Display and diagnostics](crates/dioxus-viewport/README.md#display-and-diagnostics) and [render budgets](crates/dioxus-viewport-wgpu/README.md#render-budgets) |
+| Pick faces without Dioxus | [Core quick start](crates/dioxus-viewport-core/README.md#quick-start) |
+
+## Feature flags
+
+### `dioxus-viewport`
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `webgpu` | ✅ | Prefer WebGPU through wgpu |
+| `webgl` | ✅ | Use WebGL2 through wgpu, including fallback during WebGPU acquisition |
+| `three-d` | | Add the experimental three-d WebGL2 renderer |
+| `stl` | | Forward the core `stl` feature for `Mesh::binary_stl` |
+
+On `wasm32`, enable at least one renderer. To use only three-d, replace
+the quick start's `dioxus-viewport` dependency with:
+
+```toml
+dioxus-viewport = { path = "../dioxus-viewport/crates/dioxus-viewport", default-features = false, features = ["three-d"] }
+```
+
+To compare both renderers, keep the defaults, add `features = ["three-d"]`
+and set `renderer: Renderer::ThreeD` on the second view. Give the component
+a new key when switching renderers on a mounted canvas.
+
+### `dioxus-viewport-core`
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `stl` | | Import binary STL up to one million facets; check file size before reading |
+| `wire` | | Enable serialization and packet and scene codecs for [trusted peers only](crates/dioxus-viewport-core/README.md#limitations) |
+
+### `dioxus-viewport-wgpu`
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `webgpu` | ✅ | Use WebGPU in the browser |
+| `webgl` | | Add WebGL2 fallback or disable defaults for WebGL2 alone |
+
+Direct `wasm32` users must enable at least one backend. Native hosts choose
+their own wgpu backend. `dioxus-viewport-three-d` has no feature flags.
+
+## Platform support
+
+| Platform | Support | Notes |
+|---|---|---|
+| Dioxus Web (WASM) | Supported | Chromium tests cover WebGPU, device loss and fallback. WebGL2 also runs in Firefox tests. |
+| `three-d` on the web | Experimental | Requires WebGL2. Remount after context loss. |
+| Native Rust | Supported | Use the core or wgpu pipeline directly. Offscreen tests verify Vulkan pixels. |
+| Native Dioxus component | Unsupported | Native builds expose data types and controls without `Viewport`. |
+
+## Compatibility
+
+The four crates share a version and require Rust 1.97 or later.
+The [workspace environment](devenv.nix) uses Rust 1.100.1. The component
+pins Dioxus 0.7.10 and `wasm-bindgen` 0.2.130; match that version if
+installing `wasm-bindgen-cli` separately. The renderers pin `wgpu` 26.0.1
+and `three-d` 0.19.0.
+
+## Working with scenes
 
 `Mesh::indexed` takes positions, counterclockwise triangle indices, and one
 unit normal per vertex. Coordinates are right-handed, Z up, in millimetres.
@@ -105,31 +182,24 @@ same face ID to several triangles so they highlight together.
 Keep the same `Geometry` while the scene is unchanged. For assemblies, give
 each `Body` a unique `InstanceId` and share an `Arc<Mesh>` between copies.
 `Scene::reposition` takes absolute poses in body order, including hidden
-instances. See the [exploded assembly](demo/src/examples/assembly.rs).
+instances.
 
 Omit `camera` and `selection` for local state, or pass a `Signal<Pose>` and
 a `Signal<Option<Hit>>` to control them independently. When replacing a
 model, validate the new scene before displaying it and clear stale hits.
-The [linked viewer](demo/src/examples/viewer.rs) shows how to coordinate
-selection, inspection tools, and edits across three views.
+Choose `Projection::Orthographic` or `Projection::Perspective` per view.
 
 ## Rendering
 
-To select a single backend, disable default features and enable `webgpu`,
-`webgl`, or `three-d`. To use both renderers in one app, keep the defaults,
-enable `three-d`, and set `renderer: Renderer::ThreeD` on the second view.
-Give the component a new key when switching renderers on a mounted canvas.
+The default renderer falls back to WebGL2 if it cannot acquire a WebGPU
+adapter or device. After connection, missing device-loss or error monitoring
+causes initialization to fail. Use a [WebGL2-only build](crates/dioxus-viewport/README.md#platform-support)
+for those browsers.
 
 On the wgpu path, `Appearance` controls lighting, resolution, multisampling,
 and shadows. Set `views` to the number of canvases sharing `budget_mib`.
 `onframe` reports CPU submission time, backing dimensions, and actual sample
 count. It does not measure when the browser presents the frame.
-
-## Examples
-
-Explore the [live gallery](https://dioxus-viewport-demo.dioxus.cc/) or
-[run it locally](demo/README.md#quick-start). Compare renderers, explode an
-assembly, or open a binary STL file. Files stay in the browser tab.
 
 ## Acknowledgements
 
