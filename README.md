@@ -184,9 +184,17 @@ version or a patch, minor, or major bump. It checks a dry-run publish,
 commits the shared version and both lockfiles, publishes the crates, and
 creates a `v{version}` GitHub release with generated notes.
 
+## Acknowledgements
+
+The [gallery](demo/README.md) adapts its layout from
+[Schemaform](https://github.com/sagikazarmark/schemaform) and
+[Dioform](https://github.com/sagikazarmark/dioform). The license below covers
+original code. Tailwind CSS and daisyUI retain their own
+[license notices](https://dioxus-viewport-demo.dioxus.cc/css-licenses.txt).
+
 ## License
 
-Original code is licensed under either of
+Licensed under either of
 
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
 - MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
