@@ -75,7 +75,7 @@ installed from the demo's npm lockfile.
 Pushes to `main` deploy to the `production` environment. Same-repository
 pull requests from non-bot users deploy a named preview `pr-<number>` through
 the `preview` environment. The workflow posts the preview URLs on the PR.
-Set `CLOUDFLARE_STS_URL` and configure the repository's `ci.deploy` scope.
+Both jobs request the repository's `ci.deploy` scope from Cloudflare STS.
 
 With an authenticated `cf` session, run `just demo deploy` or
 `just demo preview <pr>` after `just demo build`.
