@@ -1145,7 +1145,7 @@ dependencies = [
 
 [[package]]
 name = "dioxus-viewport"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dioxus",
  "dioxus-viewport-core",
@@ -1159,7 +1159,7 @@ dependencies = [
 
 [[package]]
 name = "dioxus-viewport-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bvh",
  "glam 0.30.10",
@@ -1167,7 +1167,7 @@ dependencies = [
 
 [[package]]
 name = "dioxus-viewport-three-d"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dioxus-viewport-core",
  "three-d",
@@ -1177,7 +1177,7 @@ dependencies = [
 
 [[package]]
 name = "dioxus-viewport-wgpu"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytemuck",
  "dioxus-viewport-core",
