@@ -1,8 +1,7 @@
 # Dioxus Viewport
 
 [![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/dioxus-viewport/ci.yaml?branch=main&style=flat-square&label=CI)](https://github.com/sagikazarmark/dioxus-viewport/actions/workflows/ci.yaml)
-[![Deploy](https://img.shields.io/github/actions/workflow/status/sagikazarmark/dioxus-viewport/deploy.yaml?branch=main&style=flat-square&label=deploy)](https://github.com/sagikazarmark/dioxus-viewport/actions/workflows/deploy.yaml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sagikazarmark/dioxus-viewport/badge)](https://scorecard.dev/viewer/?uri=github.com/sagikazarmark/dioxus-viewport)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/dioxus-viewport/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/dioxus-viewport)
 
 **Interactive 3D views for [Dioxus](https://dioxuslabs.com) Web. Orbit a
 model, select a face, and move parts across linked views.**
@@ -126,63 +125,11 @@ and shadows. Set `views` to the number of canvases sharing `budget_mib`.
 `onframe` reports CPU submission time, backing dimensions, and actual sample
 count. It does not measure when the browser presents the frame.
 
-## Demo
+## Examples
 
-The [interactive gallery](demo/README.md) pairs each example with its Rust
-source. Compare renderers, explode an assembly, or open a local binary STL
-file. Files stay in the browser tab.
-
-Start the app and stylesheet watcher from the repository root:
-
-```console
-devenv up demo:serve
-```
-
-The default address is <http://127.0.0.1:8080>. If that port is in use,
-run `devenv processes list` in another terminal to find the allocated port.
-
-## Development
-
-Run the native workspace tests with:
-
-```console
-cargo test --locked --workspace --all-features
-```
-
-The [devenv shell](devenv.nix) provides the pinned Rust toolchain and the
-[demo tools](demo/_devenv.nix), including the Dioxus CLI, Node.js and Playwright
-browsers. The demo installs Wrangler and the Cloudflare CLI through npm.
-With the demo running, open a second terminal:
-
-```console
-devenv shell -- just demo e2e
-devenv shell -- just demo screenshots
-```
-
-### Continuous integration and release
-
-Run `just ci` in `devenv shell` for the local checks. The [workspace
-recipes](justfile) include `just test-browser` for Dioxus lifecycle tests in
-headless Firefox, `just browser` and `just browser-three-d` for the isolated
-WebGL2 renderers, and `just compare` to measure both with the same inputs.
-`just browser-webgpu` exercises Chromium WebGPU, device loss and WebGL2
-fallback when adapter or device requests fail. On Linux, `just ci` also runs
-`just firefox-software` for WebGL2 and keyboard orbit under Xvfb and
-`just test-vulkan` for offscreen pixel checks with Mesa Lavapipe.
-`just audit` and `just deny` check both Cargo workspaces.
-
-[CI](.github/workflows/ci.yaml) checks the feature matrix on Rust 1.97 and
-stable, rehearses installing the packaged crates offline, and runs Playwright
-and axe against the release gallery in local Wrangler.
-[Deploy](.github/workflows/deploy.yaml) publishes the demo on pushes to
-`main` and creates [previews](demo/README.md#cloudflare-workers) for eligible pull requests.
-
-Once all four crates are registered, configure crates.io trusted publishing
-for `release.yaml` and the `crates` environment. Run the manual
-[Release workflow](.github/workflows/release.yaml) from `main` with an exact
-version or a patch, minor, or major bump. It checks a dry-run publish,
-commits the shared version and both lockfiles, publishes the crates, and
-creates a `v{version}` GitHub release with generated notes.
+Explore the [live gallery](https://dioxus-viewport-demo.dioxus.cc/) or
+[run it locally](demo/README.md#quick-start). Compare renderers, explode an
+assembly, or open a binary STL file. Files stay in the browser tab.
 
 ## Acknowledgements
 

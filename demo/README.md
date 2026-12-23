@@ -1,83 +1,43 @@
 # Dioxus Viewport demo
 
-This Dioxus Web gallery pairs each example with its Rust source. The scene,
-camera, and STL parser run in the browser. The layout uses Tailwind CSS and
-daisyUI and is adapted from [Schemaform](https://github.com/sagikazarmark/schemaform)
-and [Dioform](https://github.com/sagikazarmark/dioform).
+**Try [Dioxus Viewport](../README.md) in the [live gallery](https://dioxus-viewport-demo.dioxus.cc/) and see the Rust code behind each view.**
 
-## Development
+Use a browser with WebGPU or WebGL2. The three-d comparison needs WebGL2.
+Drag to orbit, scroll to zoom, or click a face to select it. Switch between
+**Demo** and **Source** without losing the scene. The triangle shows both
+panes together.
 
-Start the Dioxus server and stylesheet watcher from the repository root:
+## Quick start
 
-```console
+To run the gallery locally, install [devenv](https://devenv.sh/getting-started/).
+From the repository root, start the Dioxus Web server and stylesheet watcher:
+
+```bash
 devenv up demo:serve
 ```
 
-The [demo module](_devenv.nix) builds the stylesheet before starting the
-watcher. It allocates a port starting at 8080. Open a second terminal and
-run `devenv shell` from the repository root. `PLAYWRIGHT_BASE_URL` contains
-the address of the running gallery.
-
-| Command | Result |
-| --- | --- |
-| `just demo test` | Run native assembly tests and lint all three Web builds |
-| `just demo e2e` | Run Playwright and axe against the running gallery |
-| `WEBGPU=1 just demo e2e` | Exercise software WebGPU alongside three-d WebGL2 |
-| `just demo screenshots` | Capture all routes at three sizes in `demo/build/screenshots` |
-| `just demo build` | Bundle the release gallery into `demo/dist/public` |
-| `just demo worker-test` | Run Playwright against the existing bundle in local Wrangler |
-| `just demo dry-run` | Build and validate the Worker without uploading |
-
-Both browser recipes forward Playwright arguments. For example, run
-`just demo e2e --grep 'deep links'` or `just demo screenshots --project mobile`.
-The accessibility tests scan every example in light and dark themes.
-Reports, including axe violations, traces and videos on failure, go to
-`demo/build/playwright`.
+Open <http://127.0.0.1:8080> and click **Explode** to separate the assembly.
+If the port is busy, run `devenv processes list` in another terminal to find
+the allocated port. The [demo module](_devenv.nix) also sets
+`PLAYWRIGHT_BASE_URL` in `devenv shell` to the gallery address.
 
 ## Examples
 
-`/` opens an assembly. `/triangle` shows the minimum mesh setup.
-`/linked`, `/tools` and `/playground` use the three-view editor, with the
-inspection controls expanded on `/tools`. `/renderers` links wgpu and
-three-d in one scene. `/appearance` compares wgpu quality settings.
-Switch between **Demo** and **Source** without losing the current scene.
-The triangle shows both panes together. `src/app.rs` defines routes,
-`src/pages.rs` composes the pages, and `src/examples/` holds the live code.
+| Example | Try it | Source |
+|---|---|---|
+| [First triangle](https://dioxus-viewport-demo.dioxus.cc/triangle) | Select a face in a top view | [Triangle](src/examples/triangle.rs) |
+| [Assembly](https://dioxus-viewport-demo.dioxus.cc/) | Move several instances of one mesh | [Assembly](src/examples/assembly.rs) |
+| [Linked views](https://dioxus-viewport-demo.dioxus.cc/linked) | Share selection across three independent cameras | [Viewer](src/examples/viewer.rs) |
+| [Inspection tools](https://dioxus-viewport-demo.dioxus.cc/tools) | Measure between surface hits or isolate a part | [Viewer](src/examples/viewer.rs) |
+| [wgpu vs three-d](https://dioxus-viewport-demo.dioxus.cc/renderers) | Compare two renderers with the same camera and selection | [Renderers](src/examples/renderers.rs) |
+| [Lighting and antialiasing](https://dioxus-viewport-demo.dioxus.cc/appearance) | Compare wgpu settings, memory and CPU submission time | [Appearance](src/compare.rs) |
+| [STL playground](https://dioxus-viewport-demo.dioxus.cc/playground) | Load a binary STL up to 4 MiB and move two copies independently | [Viewer](src/examples/viewer.rs) |
 
-## Cloudflare Workers
+Files stay in the browser tab. [Routes](src/app.rs) open the same
+[pages](src/pages.rs) locally and in the hosted gallery.
 
-Build and test the production bundle locally:
+## Acknowledgements
 
-```console
-devenv shell -- just demo build
-devenv shell -- just demo worker-test
-```
-
-`worker-test` starts `demo:worker` through devenv, waits for Wrangler, and
-stops what it started. To browse the same bundle, run `devenv up demo:worker`
-from the repository root. The default port is 8787. With the Worker running,
-use `DEMO_WORKER=1 just demo screenshots` in a fresh `devenv shell` to
-capture the release gallery.
-
-`just demo build` writes `demo/dist/public`, including `_headers` and the
-CSS license notices. [CI](../.github/workflows/ci.yaml) tests the demo and
-validates the release bundle on pull requests and pushes to `main`.
-[Deploy](../.github/workflows/deploy.yaml) builds the demo directly in the
-production or preview job, then authenticates via Cloudflare STS.
-
-[`cloudflare.config.ts`](cloudflare.config.ts) configures the static-assets
-Worker `dioxus-viewport-demo` on workers.dev. SPA fallback handles direct
-visits to the example routes. [`wrangler.config.ts`](wrangler.config.ts)
-points local Wrangler at `dist/public`. The deploy recipes pass that directory
-explicitly to `cf` so only the static site is packaged. Both CLIs are
-installed from the demo's npm lockfile.
-
-Pushes to `main` deploy to the `production` environment. Same-repository
-pull requests from non-bot users deploy a named preview `pr-<number>` through
-the `preview` environment. The workflow posts the preview URLs on the PR.
-Both jobs request the repository's `ci.deploy` scope from Cloudflare STS.
-
-With an authenticated `cf` session, run `just demo deploy` or
-`just demo preview <pr>` after `just demo build`.
-
-The local Wrangler process never uploads the bundle.
+The layout adapts [Schemaform](https://github.com/sagikazarmark/schemaform)
+and [Dioform](https://github.com/sagikazarmark/dioform). The gallery includes
+the [Tailwind CSS and daisyUI license notices](https://dioxus-viewport-demo.dioxus.cc/css-licenses.txt).
