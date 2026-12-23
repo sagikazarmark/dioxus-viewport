@@ -14,6 +14,8 @@ gallery or use a local checkout for the [quick start](#quick-start).
 
 [Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Examples](demo/README.md#examples) · [Documentation](#documentation)
 
+[![A 3D assembly with a central hub and eight collars, with controls for exploding the assembly and toggling edges](docs/images/preview.png)](https://dioxus-viewport-demo.dioxus.cc/)
+
 ## Features
 
 - 🧭 **Navigation** — Orbit, pan and zoom with a pointer, touch or keyboard. Jump to 26 orientations with `OrientationCube`.
