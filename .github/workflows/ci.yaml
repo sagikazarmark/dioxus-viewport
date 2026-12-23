@@ -134,8 +134,21 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
 
-      - name: Test WebGL2, WebGPU, fallback and Firefox rendering
-        run: just browser browser-webgpu browser-three-d firefox-software qualify smoke "$RUNNER_TEMP/smoke.jsonl"
+      - name: Test WebGL2 and Firefox rendering
+        run: just browser browser-three-d firefox-software qualify smoke "$RUNNER_TEMP/smoke.jsonl"
+
+  webgpu:
+    name: WebGPU
+    # Headless Chromium on the Linux runners loses all three SwiftShader devices.
+    runs-on: macos-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *demo-cache
+
+      - name: Test WebGPU rendering, device loss and WebGL2 fallback
+        run: just browser-webgpu
 
   feature-matrix:
     name: Features (${{ matrix.toolchain }})
