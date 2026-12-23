@@ -1,5 +1,9 @@
 # dioxus-viewport
 
+[![crates.io](https://img.shields.io/crates/v/dioxus-viewport?style=flat-square)](https://crates.io/crates/dioxus-viewport)
+[![docs.rs](https://img.shields.io/docsrs/dioxus-viewport?style=flat-square)](https://docs.rs/dioxus-viewport)
+[![Rust version](https://img.shields.io/crates/msrv/dioxus-viewport?style=flat-square)](https://crates.io/crates/dioxus-viewport)
+
 **Display indexed meshes in Dioxus Web and share camera, selection and editing controls across canvases.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).

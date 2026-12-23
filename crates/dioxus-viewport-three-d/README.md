@@ -1,5 +1,9 @@
 # dioxus-viewport-three-d
 
+[![crates.io](https://img.shields.io/crates/v/dioxus-viewport-three-d?style=flat-square)](https://crates.io/crates/dioxus-viewport-three-d)
+[![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-three-d?style=flat-square)](https://docs.rs/dioxus-viewport-three-d)
+[![Rust version](https://img.shields.io/crates/msrv/dioxus-viewport-three-d?style=flat-square)](https://crates.io/crates/dioxus-viewport-three-d)
+
 **Render Dioxus Viewport scenes in a browser with the experimental three-d WebGL2 backend.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).

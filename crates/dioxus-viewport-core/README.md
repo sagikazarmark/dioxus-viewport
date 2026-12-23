@@ -1,5 +1,9 @@
 # dioxus-viewport-core
 
+[![crates.io](https://img.shields.io/crates/v/dioxus-viewport-core?style=flat-square)](https://crates.io/crates/dioxus-viewport-core)
+[![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-core?style=flat-square)](https://docs.rs/dioxus-viewport-core)
+[![Rust version](https://img.shields.io/crates/msrv/dioxus-viewport-core?style=flat-square)](https://crates.io/crates/dioxus-viewport-core)
+
 **Build and pick 3D scenes on native and WebAssembly targets without Dioxus or a GPU.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).

@@ -2,6 +2,9 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/dioxus-viewport/ci.yaml?branch=main&style=flat-square&label=CI)](https://github.com/sagikazarmark/dioxus-viewport/actions/workflows/ci.yaml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/dioxus-viewport/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/dioxus-viewport)
+[![crates.io](https://img.shields.io/crates/v/dioxus-viewport?style=flat-square)](https://crates.io/crates/dioxus-viewport)
+[![docs.rs](https://img.shields.io/docsrs/dioxus-viewport?style=flat-square)](https://docs.rs/dioxus-viewport)
+[![Rust version](https://img.shields.io/crates/msrv/dioxus-viewport?style=flat-square)](https://crates.io/crates/dioxus-viewport)
 
 **Add interactive 3D model views to your [Dioxus](https://dioxuslabs.com) Web app.**
 
@@ -9,7 +12,7 @@ Use `Viewport` to inspect indexed triangle meshes in a browser canvas.
 Link several views to select a face or move parts from different angles.
 Native Rust applications can use the scene core and wgpu renderer directly.
 
-[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Quick start](#quick-start) · [Examples](demo/README.md#examples) · [Documentation](#documentation)
+[Live demo](https://dioxus-viewport-demo.dioxus.cc/) · [Examples](demo/README.md#examples) · [Documentation](#documentation) · [API reference](https://docs.rs/dioxus-viewport)
 
 [![A 3D assembly with a central hub and eight collars, with controls for exploding the assembly and toggling edges](docs/images/preview.png)](https://dioxus-viewport-demo.dioxus.cc/)
 
@@ -26,10 +29,10 @@ Native Rust applications can use the scene core and wgpu renderer directly.
 
 | Crate | Description | Version | Documentation |
 |---|---|---|---|
-| [`dioxus-viewport`](crates/dioxus-viewport/) | Start here for the Dioxus Web component | [0.1.0](https://crates.io/crates/dioxus-viewport/0.1.0) | [Component guide](crates/dioxus-viewport/README.md) |
-| [`dioxus-viewport-core`](crates/dioxus-viewport-core/) | Validate meshes, fit cameras and pick faces without a GPU | [0.1.0](https://crates.io/crates/dioxus-viewport-core/0.1.0) | [Scene guide](crates/dioxus-viewport-core/README.md) |
-| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/) | Render to a browser canvas or native texture | [0.1.0](https://crates.io/crates/dioxus-viewport-wgpu/0.1.0) | [Pipeline guide](crates/dioxus-viewport-wgpu/README.md) |
-| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/) | Try the experimental three-d WebGL2 renderer | [0.1.0](https://crates.io/crates/dioxus-viewport-three-d/0.1.0) | [Renderer guide](crates/dioxus-viewport-three-d/README.md) |
+| [`dioxus-viewport`](crates/dioxus-viewport/) | Start here for the Dioxus Web component | [![crates.io](https://img.shields.io/crates/v/dioxus-viewport?style=flat-square)](https://crates.io/crates/dioxus-viewport) | [![docs.rs](https://img.shields.io/docsrs/dioxus-viewport?style=flat-square)](https://docs.rs/dioxus-viewport) |
+| [`dioxus-viewport-core`](crates/dioxus-viewport-core/) | Validate meshes, fit cameras and pick faces without a GPU | [![crates.io](https://img.shields.io/crates/v/dioxus-viewport-core?style=flat-square)](https://crates.io/crates/dioxus-viewport-core) | [![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-core?style=flat-square)](https://docs.rs/dioxus-viewport-core) |
+| [`dioxus-viewport-wgpu`](crates/dioxus-viewport-wgpu/) | Render to a browser canvas or native texture | [![crates.io](https://img.shields.io/crates/v/dioxus-viewport-wgpu?style=flat-square)](https://crates.io/crates/dioxus-viewport-wgpu) | [![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-wgpu?style=flat-square)](https://docs.rs/dioxus-viewport-wgpu) |
+| [`dioxus-viewport-three-d`](crates/dioxus-viewport-three-d/) | Try the experimental three-d WebGL2 renderer | [![crates.io](https://img.shields.io/crates/v/dioxus-viewport-three-d?style=flat-square)](https://crates.io/crates/dioxus-viewport-three-d) | [![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-three-d?style=flat-square)](https://docs.rs/dioxus-viewport-three-d) |
 
 ## Quick start
 
@@ -160,11 +163,18 @@ their own wgpu backend. `dioxus-viewport-three-d` has no feature flags.
 
 ## Compatibility
 
-The four crates share a version and require Rust 1.97 or later.
-The [workspace environment](devenv.nix) uses Rust 1.100.1. The component
-pins Dioxus 0.7.10 and `wasm-bindgen` 0.2.130; match that version if
-installing `wasm-bindgen-cli` separately. The renderers pin `wgpu` 26.0.1
-and `three-d` 0.19.0.
+The four crates share a version. The [workspace environment](devenv.nix)
+uses Rust 1.100.1.
+
+| Dependency | Supported version |
+|---|---|
+| Rust | 1.97 or later |
+| Dioxus | 0.7.10 (pinned) |
+| `wasm-bindgen` | 0.2.130 (pinned) |
+| `wgpu` | 26.0.1 (pinned) |
+| `three-d` | 0.19.0 (pinned) |
+
+If you install `wasm-bindgen-cli` separately, match the pinned `wasm-bindgen` version.
 
 ## Working with scenes
 

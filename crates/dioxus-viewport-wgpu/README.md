@@ -1,5 +1,9 @@
 # dioxus-viewport-wgpu
 
+[![crates.io](https://img.shields.io/crates/v/dioxus-viewport-wgpu?style=flat-square)](https://crates.io/crates/dioxus-viewport-wgpu)
+[![docs.rs](https://img.shields.io/docsrs/dioxus-viewport-wgpu?style=flat-square)](https://docs.rs/dioxus-viewport-wgpu)
+[![Rust version](https://img.shields.io/crates/msrv/dioxus-viewport-wgpu?style=flat-square)](https://crates.io/crates/dioxus-viewport-wgpu)
+
 **Render scenes to a native wgpu texture or a browser canvas and reuse uploaded geometry across frames.**
 
 Part of [Dioxus Viewport](https://github.com/sagikazarmark/dioxus-viewport).
