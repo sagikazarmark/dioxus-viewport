@@ -25,7 +25,7 @@ pub fn Overview() -> Element {
                 ("dioxus-viewport-wgpu", "Try WebGPU with WebGL2 fallback, lighting and multisampling.", Route::AppearanceLab {}),
                 ("dioxus-viewport-three-d", "Compare the experimental WebGL2 renderer with wgpu.", Route::Renderers {}),
             ] {
-                Link { to: route, class: "group rounded-2xl border border-base-300 p-5 shadow-sm transition-colors hover:border-primary/40 hover:bg-base-200/40",
+                Link { to: route, class: "group rounded-2xl border border-base-300 p-5 shadow-sm transition-[background-color,border-color] hover:border-primary/40 hover:bg-base-200/40",
                     p { class: "font-semibold tracking-tight group-hover:text-primary", "{name}" }
                     p { class: "mt-1 text-sm leading-6 text-base-content/75", "{description}" }
                 }

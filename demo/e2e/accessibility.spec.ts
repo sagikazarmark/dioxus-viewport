@@ -10,6 +10,10 @@ for (const path of ["/", "/triangle", "/linked", "/tools", "/renderers", "/appea
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator("main canvas").first()).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Demo navigation" })).toBeVisible();
+      // Dioxus inserts the stylesheet after navigation. Scan the themed page.
+      await page.waitForFunction(() =>
+        getComputedStyle(document.documentElement).getPropertyValue("--color-base-100").trim() !== ""
+      );
 
       const { violations } = await new AxeBuilder({ page }).analyze();
       if (violations.length) {

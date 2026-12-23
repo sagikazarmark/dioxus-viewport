@@ -80,7 +80,7 @@ where
             div { class: "mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6",
                 Link {
                     to: home,
-                    class: "flex min-w-0 items-center gap-3 rounded-2xl p-1.5 pr-3 transition-colors hover:bg-base-200",
+                    class: "flex min-w-0 items-center gap-3 rounded-2xl p-1.5 pr-3 transition-[background-color] hover:bg-base-200",
                     span { class: "grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-primary text-sm font-bold text-primary-content shadow-sm",
                         "{mark}"
                     }
@@ -232,7 +232,7 @@ where
                 route,
                 label,
                 active,
-                class: "block whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-base-content/75 transition-colors hover:bg-base-200 hover:text-base-content lg:whitespace-normal",
+                class: "block whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-base-content/75 transition-[background-color] hover:bg-base-200 hover:text-base-content lg:whitespace-normal",
             }
         }
     }
