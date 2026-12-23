@@ -1,0 +1,56 @@
+@import "tailwindcss" source(none);
+@source "./src/**/*.rs";
+
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; --color-info: #036080; --color-info-content: white; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary: #b6b5ff;
+    --color-primary-content: #17154a;
+  }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+  canvas:focus-visible { outline-color: #ffe29a; }
+}
+
+@layer components {
+  .theme-toggle-dark, [data-theme="dark"] .theme-toggle-light { display: none; }
+  [data-theme="dark"] .theme-toggle-dark { display: block; }
+  .explorer { @apply mt-7 space-y-3; }
+  .explorer :is(header, nav, footer), .toolbar { @apply flex flex-wrap items-center gap-2; }
+  .explorer :is(button, .open), .toolbar button { @apply btn btn-sm; }
+  .explorer button[aria-pressed=true], .toolbar button[aria-pressed=true], .explorer .open {
+    @apply btn-primary;
+  }
+  .explorer .open { @apply relative overflow-hidden; }
+  .explorer .open:focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
+  .open input { @apply absolute inset-0 w-full cursor-pointer opacity-0; }
+  .explorer :is(footer, p), .reading { @apply text-sm leading-6 text-base-content/75; }
+  .explorer :is(output, .hover-readout) { @apply text-primary font-medium; }
+  .hover-readout { @apply h-6 min-w-0 truncate; flex-basis: min(32ch,100%); }
+  .explorer [role=alert] { @apply text-error; }
+  .views { @apply grid gap-2; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(195px, 28vh)); }
+  .views section:first-child { grid-row: span 2; }
+  .stage, .explorer section { @apply relative min-w-0 overflow-hidden rounded-2xl bg-[#0e1724] text-white; }
+  .explorer small, .stage small {
+    @apply pointer-events-none absolute top-3 left-4 right-3 text-xs leading-5 font-semibold text-white;
+    text-shadow: 0 1px 3px #000;
+  }
+  @media(max-width: 760px) {
+    .views { grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: 40vh 22vh; }
+    .views section:first-child { grid-column: span 2; grid-row: 1; }
+    .comparison { grid-template-columns: 1fr !important; height: 80vh !important; grid-template-rows: 1fr 1fr; }
+  }
+}
+
+/* Keep inactive tabs readable against both gallery backgrounds. */
+.tabs .tab[aria-pressed="false"] { color: var(--color-base-content); }
+
+/* Override dioxus-code's unlayered OS preference when the user picks a theme. */
+:root[data-theme="light"] .dxc-system { --dxc-light-on: initial; --dxc-dark-on: ; }
+:root[data-theme="dark"] .dxc-system { --dxc-light-on: ; --dxc-dark-on: initial; }
+.source-scroll pre { overflow: visible; width: max-content; min-width: 100%; }

@@ -1,0 +1,5 @@
+[application]
+default_platform = "web"
+
+[web.app]
+title = "Dioxus Viewport · Mesh explorer"

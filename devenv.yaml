@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
+inputs:
+  extras:
+    url: github:sagikazarmark/devenv-extras
+    overlays:
+      - default
+  nixpkgs:
+    url: github:cachix/devenv-nixpkgs/rolling
+  nixpkgs-multiverse:
+    url: github:fzakaria/nixpkgs-multiverse
+  rust-overlay:
+    url: github:oxalica/rust-overlay
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  # Chromium 157 for the isolated renderer tests.
+  web-tools:
+    url: github:NixOS/nixpkgs/5d2b81a7a3be3e2f832879028e4d60abbf58e9a0
+    flake: false
+imports:
+  - extras/modules

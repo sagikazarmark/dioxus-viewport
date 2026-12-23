@@ -1,0 +1,15 @@
+name: Test the static Worker
+description: Build the release gallery, validate the Worker and run Playwright in local Wrangler.
+runs:
+  using: composite
+  steps:
+    - name: Build, validate and test the Worker
+      shell: devenv shell -- bash -e {0}
+      run: just demo::dry-run demo::worker-test
+    - name: Upload Playwright report
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: demo-e2e
+        path: demo/build/playwright
+        retention-days: 7

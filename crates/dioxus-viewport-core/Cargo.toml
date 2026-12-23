@@ -1,0 +1,31 @@
+[package]
+name = "dioxus-viewport-core"
+version.workspace = true
+description = "Indexed 3D meshes, rigid scenes, cameras and accelerated picking"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["3d", "mesh", "picking", "bvh", "stl"]
+categories = ["graphics", "rendering", "wasm"]
+include = ["src/**", "tests/**", "examples/**", "README.md", "LICENSE-*"]
+
+[features]
+stl = []
+wire = ["dep:bincode", "dep:serde"]
+
+[dependencies]
+bincode = { version = "1.3.3", optional = true }
+bvh = { version = "=0.13.0", default-features = false, features = ["std"] }
+glam = "0.30"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen = { workspace = true }
+
+[[test]]
+name = "geometry"
+required-features = ["wire", "stl"]
+
+[lints]
+workspace = true

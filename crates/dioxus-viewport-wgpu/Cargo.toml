@@ -1,0 +1,46 @@
+[package]
+name = "dioxus-viewport-wgpu"
+version.workspace = true
+description = "Cached wgpu rendering of rigid 3D scenes with optional browser surfaces"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["wgpu", "webgl", "webgpu", "3d", "mesh"]
+categories = ["graphics", "rendering", "wasm"]
+include = ["src/**", "README.md", "LICENSE-*"]
+
+[features]
+default = ["webgpu"]
+webgl = ["wgpu/webgl"]
+webgpu = ["wgpu/webgpu"]
+
+[dependencies]
+dioxus-viewport-core = { workspace = true }
+
+bytemuck = { version = "1", features = ["derive"] }
+wgpu = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-events = "0.2"
+js-sys = "0.3"
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "EventTarget",
+    "HtmlCanvasElement",
+    "Navigator",
+    "WebGl2RenderingContext",
+    "Window",
+] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+dioxus-viewport-core = { workspace = true, features = ["wire"] }
+
+pollster = "0.4"
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
+
+[lints]
+workspace = true

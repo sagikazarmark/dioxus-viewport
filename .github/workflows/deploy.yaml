@@ -1,0 +1,129 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Build scripts and browser tests run without access to deployment credentials.
+  bundle:
+    name: Build and test
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'push' && vars.ENABLE_DEPLOYMENT == 'yes') ||
+      (github.event_name == 'pull_request' && vars.ENABLE_PREVIEWS == 'yes' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.type != 'Bot' && !endsWith(github.actor, '[bot]'))
+
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+
+      - name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: demo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - name: Build, validate and test the Worker
+        uses: ./.github/actions/test-worker
+
+      - name: Upload static assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-bundle
+          path: demo/dist/public
+          if-no-files-found: error
+          retention-days: 7
+
+  production:
+    name: Production
+    needs: bundle
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - &download
+        name: Download tested assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-bundle
+          path: demo/dist/public
+
+      - &prepare-cloudflare
+        name: Install Cloudflare CLI and Wrangler
+        shell: devenv shell -- bash -e {0}
+        run: just demo prepare-cloudflare
+
+      - &auth-cf
+        name: Authenticate to Cloudflare
+        uses: cf-contrib/cloudflare-sts@cc2136fe4db4051f40b44e25571e799fdcf5a056 # v0.23.2
+        with:
+          url: ${{ vars.CLOUDFLARE_STS_URL }}
+          scopes: ${{ github.repository }}:ci.deploy
+
+      - name: Deploy
+        id: deploy
+        uses: ./.github/actions/cf-deploy
+
+  preview:
+    name: Preview
+    needs: bundle
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: preview
+      url: ${{ steps.preview.outputs.url }}
+
+    concurrency:
+      group: deploy-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - name: Checkout deployment tooling from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - *setup-devenv
+      - *download
+      - *prepare-cloudflare
+      - *auth-cf
+
+      - name: Deploy preview
+        id: preview
+        uses: ./.github/actions/cf-preview

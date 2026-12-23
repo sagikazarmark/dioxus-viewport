@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["demo"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sagikazarmark/dioxus-viewport"
+
+[workspace.dependencies]
+dioxus-viewport-core = { path = "crates/dioxus-viewport-core", version = "0.0.0" }
+dioxus-viewport-three-d = { path = "crates/dioxus-viewport-three-d", version = "0.0.0" }
+dioxus-viewport-wgpu = { path = "crates/dioxus-viewport-wgpu", version = "0.0.0", default-features = false }
+
+dioxus = { version = "=0.7.10", default-features = false, features = ["minimal"] }
+wasm-bindgen = "=0.2.130"
+wgpu = { version = "=26.0.1", default-features = false, features = ["std", "wgsl"] }
+
+[workspace.metadata.release]
+sign-tag = true
+shared-version = true
+allow-branch = ["main"]
+pre-release-commit-message = "chore: release v{{version}}"
+tag-message = "Release {{version}}"
+
+[workspace.lints.clippy]
+mod_module_files = "warn"

@@ -1,0 +1,199 @@
+/// Display-only settings. Hosts reserve one equal share per mounted view.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Appearance {
+    pub scale: f64,
+    pub msaa: bool,
+    pub views: u32,
+    pub budget_mib: u32,
+    /// Ambient, key, fill and rim weights. None preserves Classic.
+    pub lights: Option<[f32; 4]>,
+    pub camera_light: bool,
+    pub specular: f32,
+    pub shadow: bool,
+    pub directional: bool,
+    pub clip_z: Option<f32>,
+}
+
+impl Default for Appearance {
+    fn default() -> Self {
+        Self {
+            scale: 1.,
+            msaa: false,
+            views: 1,
+            budget_mib: 320,
+            lights: None,
+            camera_light: false,
+            specular: 0.09,
+            shadow: false,
+            directional: false,
+            clip_z: None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Targets {
+    pub requested: [u32; 2],
+    pub pixels: [u32; 2],
+    pub samples: u32,
+    pub bytes: u64,
+    pub limit: &'static str,
+    pub unsupported: bool,
+}
+
+impl Appearance {
+    /// Validate the host's reservation against its current mounted surface count.
+    pub fn validate(self, mounted: u32) -> Result<(), &'static str> {
+        if self.views == 0 || self.views != mounted {
+            return Err("views must match the nonzero mounted canvas count");
+        }
+        if !(128..=512).contains(&self.budget_mib)
+            || !(0.5..=1.5).contains(&self.scale)
+            || self.clip_z.is_some_and(|z| !z.is_finite())
+            || !self
+                .lights
+                .into_iter()
+                .flatten()
+                .chain([self.specular])
+                .all(|x| (0.0..=1.).contains(&x))
+        {
+            return Err("invalid scale, target budget, clip height or light weights");
+        }
+        Ok(())
+    }
+
+    pub fn casts(self) -> bool {
+        self.directional && self.lights.is_some() && self.clip_z.is_none()
+    }
+
+    /// RGBA8 surface + depth, or 4× colour/depth and a resolved surface.
+    /// Reserve two complete generations during resize. No postprocess buffers.
+    pub fn targets(self, css: [f64; 2], dpr: f64, max_side: u32, resolve: bool) -> Targets {
+        let unavailable = |limit| Targets {
+            requested: [0; 2],
+            pixels: [0; 2],
+            bytes: 0,
+            samples: 1,
+            limit,
+            unsupported: self.msaa && !resolve,
+        };
+        if let Err(message) = self.validate(self.views) {
+            return unavailable(message);
+        }
+        if !dpr.is_finite()
+            || dpr <= 0.
+            || max_side == 0
+            || css
+                .iter()
+                .any(|&v| !v.is_finite() || v < 0. || v * dpr * self.scale > f64::from(u32::MAX))
+        {
+            return unavailable("invalid canvas size, device limit or DPR");
+        }
+        if css.contains(&0.) {
+            return unavailable("hidden canvas");
+        }
+        if self.casts() && max_side < 1024 {
+            return unavailable("disable directional shadows: depth map exceeds device limit");
+        }
+        let samples = if self.msaa && resolve { 4 } else { 1 };
+        let bpp = if samples == 4 { 36 } else { 8 };
+        let share = u64::from(self.budget_mib.clamp(128, 512)) * 1024 * 1024
+            / u64::from(self.views.max(1))
+            / 2;
+        let cap = if self.msaa { 6_000_000 } else { 4_000_000 };
+        let map = if self.casts() { 1024 * 1024 * 4 } else { 0 };
+        let budget = share.saturating_sub(map) / bpp;
+        let pixels = budget.min(cap);
+        let requested = css.map(|n| (n * dpr * self.scale).round().max(1.) as u32);
+        if pixels == 0 {
+            return Targets {
+                requested,
+                ..unavailable("target budget exhausted: reduce views or disable shadows")
+            };
+        }
+        let [w, h] = requested.map(f64::from);
+        let side = f64::from(max_side.min(4096)) / w.max(h);
+        let area = (pixels as f64 / (w * h)).sqrt();
+        let scale = 1_f64.min(side).min(area);
+        // Quantising a very thin dimension to one pixel must still fit the share.
+        let actual = [w, h].map(|n| ((n * scale).floor() as u32).clamp(1, pixels as u32));
+        Targets {
+            requested,
+            pixels: actual,
+            samples,
+            bytes: actual.into_iter().map(u64::from).product::<u64>() * bpp + map,
+            limit: if self.msaa && !resolve {
+                "4x colour/depth resolve unsupported"
+            } else if scale == 1. {
+                "as requested"
+            } else if side <= area {
+                "texture dimension limit (device or 4096)"
+            } else if budget < cap {
+                "target budget including resize reserve"
+            } else {
+                "per-view pixel ceiling"
+            },
+            unsupported: self.msaa && !resolve,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn invalid_and_thin_reservations() {
+        let mut a = Appearance::default();
+        assert!(a.validate(2).is_err());
+        for bad in [f64::NAN, f64::INFINITY, -1.] {
+            assert_eq!(a.targets([bad, 1.], 1., 4096, true).bytes, 0);
+            assert_eq!(a.targets([1.; 2], bad, 4096, true).bytes, 0);
+            assert!(Appearance { scale: bad, ..a }.validate(1).is_err());
+        }
+        assert!(
+            Appearance {
+                lights: Some([f32::NAN; 4]),
+                ..a
+            }
+            .validate(1)
+            .is_err()
+        );
+        assert_eq!(a.targets([0., 12.], 1., 4096, true).bytes, 0);
+        assert_eq!(a.targets([0.1, 1e8], 1., 4096, true).pixels, [1, 4096]);
+        a.views = u32::MAX;
+        assert_eq!(a.targets([1.; 2], 1., 4096, true).bytes, 0);
+        a.views = 16;
+        a.lights = Some([0.5; 4]);
+        a.directional = true;
+        a.budget_mib = 128;
+        assert_eq!(a.targets([10.; 2], 1., 4096, true).bytes, 0);
+    }
+    #[test]
+    fn retina() {
+        let mut a = Appearance::default();
+        let view = |a: Appearance, resolve| a.targets([1200., 800.], 2., 8192, resolve);
+        assert_eq!(view(a, true).pixels, [2400, 1600]);
+        a.msaa = true;
+        a.scale = 1.25;
+        let t = view(a, true);
+        assert_eq!(t.requested, [3000, 2000]);
+        assert_eq!(t.samples, 4);
+        assert!(t.pixels[0] >= 2400);
+        a.budget_mib = 512;
+        assert_eq!(view(a, true).pixels, [3000, 2000]);
+        assert!(view(a, false).unsupported);
+        assert_eq!(view(a, false).samples, 1);
+        for n in [1, 2, 3] {
+            a.views = n;
+            for budget in [128, 320, 512] {
+                a.budget_mib = budget;
+                for dpr in [1., 1.5, 2., 4.] {
+                    let t = a.targets([1200., 800.], dpr, 3000, true);
+                    assert!(t.bytes * 2 * u64::from(n) <= u64::from(budget) << 20);
+                    assert!(t.pixels[0] <= 3000);
+                    assert_eq!(t.samples, 4);
+                }
+            }
+        }
+    }
+}

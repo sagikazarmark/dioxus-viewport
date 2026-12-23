@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories: ["/", "/demo"]
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    groups:
+      # Match the renderer and toolchain families before the catch-all group.
+      wgpu: {patterns: ["wgpu", "wgpu-*", "naga"]}
+      dioxus: {patterns: ["dioxus", "dioxus-*"]}
+      wasm-bindgen: {patterns: ["wasm-bindgen*", "js-sys", "web-sys"]}
+      cargo: {patterns: ["*"]}
+  - package-ecosystem: npm
+    directories: ["/", "/demo"]
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    groups:
+      playwright: {patterns: ["playwright", "playwright-*", "@playwright/*", "@axe-core/playwright"]}
+      npm: {patterns: ["*"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: daily}
+    cooldown: {default-days: 7}
+    groups:
+      github-actions: {patterns: ["*"]}

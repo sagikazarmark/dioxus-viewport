@@ -1,0 +1,29 @@
+[package]
+name = "dioxus-viewport-three-d"
+version.workspace = true
+description = "Experimental three-d WebGL2 renderer for Dioxus Viewport scenes"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["three-d", "webgl", "3d", "mesh", "dioxus"]
+categories = ["graphics", "rendering", "wasm"]
+include = ["src/**", "README.md", "LICENSE-*"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dioxus-viewport-core = { workspace = true }
+
+three-d = { version = "=0.19.0", default-features = false }
+wasm-bindgen = { workspace = true }
+web-sys = { version = "0.3", features = [
+    "HtmlCanvasElement",
+    "WebGl2RenderingContext",
+    "WebGlContextAttributes",
+    "WebglLoseContext",
+] }
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+
+[lints]
+workspace = true

@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@c36f9e57ca50ee1a6dad1a05a1a684e321f8096a # v0.3.0
+
+      - name: Check formatting
+        run: just fmt
+
+      - name: Lint GitHub Actions workflows
+        run: actionlint
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - name: Run Clippy
+        run: just clippy
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+
+      - name: Run tests, builds and crate independence checks
+        run: just test build build-wasm independence
+
+      - name: Run browser tests
+        run: just test-browser
+
+      - name: Check native rendering with Mesa Lavapipe
+        run: just test-vulkan
+
+      - name: Dry run publish
+        run: just package
+
+      - name: Verify packaged consumers offline
+        run: |
+          cargo fetch --locked
+          just rehearse
+
+  doc:
+    name: Doc
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+
+      - name: Doc
+        run: just doc
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - name: Audit dependencies
+        run: just audit
+
+  deny:
+    name: Deny
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - name: Check dependencies
+        run: just deny
+
+  viewers:
+    name: Browser renderers
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - &demo-cache
+        name: Set up demo Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: demo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - name: Test WebGL2, WebGPU, fallback and Firefox rendering
+        run: just browser browser-webgpu browser-three-d firefox-software qualify smoke "$RUNNER_TEMP/smoke.jsonl"
+
+  feature-matrix:
+    name: Features (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.97.0", stable]
+
+    steps:
+      - *checkout
+      - *setup-devenv
+
+      - name: Install alternate Rust toolchain
+        shell: bash
+        run: rustup toolchain install "${{ matrix.toolchain }}" --profile minimal --target wasm32-unknown-unknown
+
+      - name: Test feature combinations and documentation
+        env:
+          RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
+        run: |
+          # Put the alternate compiler ahead of the pinned devenv toolchain.
+          export PATH="$(dirname "$(rustup which rustc)"):$PATH"
+          just test-features test doc
+
+  demo-test:
+    name: Demo / Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *demo-cache
+
+      - name: Run tests
+        run: just demo test
+
+  demo-e2e:
+    name: Demo / E2E
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *demo-cache
+
+      - name: Build, validate and test the Worker
+        uses: ./.github/actions/test-worker

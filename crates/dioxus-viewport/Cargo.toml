@@ -1,0 +1,50 @@
+[package]
+name = "dioxus-viewport"
+version.workspace = true
+description = "Interactive 3D mesh viewport for Dioxus Web with linked selection and transform handles"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["dioxus", "webgl", "webgpu", "3d", "mesh"]
+categories = ["graphics", "gui", "wasm"]
+include = ["src/**", "examples/**", "tests/**", "README.md", "LICENSE-*"]
+
+[features]
+default = ["webgpu", "webgl"]
+stl = ["dioxus-viewport-core/stl"]
+three-d = ["dep:dioxus-viewport-three-d"]
+webgl = ["dep:dioxus-viewport-wgpu", "dioxus-viewport-wgpu/webgl"]
+webgpu = ["dep:dioxus-viewport-wgpu", "dioxus-viewport-wgpu/webgpu"]
+
+[dependencies]
+dioxus-viewport-core = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dioxus-viewport-three-d = { workspace = true, optional = true }
+dioxus-viewport-wgpu = { workspace = true, optional = true }
+
+dioxus = { workspace = true, features = ["mounted", "web"] }
+gloo-events = "0.2"
+gloo-render = "0.3.1"
+wasm-bindgen = { workspace = true }
+web-sys = { version = "0.3", features = [
+    "DomRect",
+    "HtmlCanvasElement",
+    "KeyboardEvent",
+    "MediaQueryList",
+    "Performance",
+    "PointerEvent",
+    "WheelEvent",
+    "Window",
+] }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "0.3"
+web-sys = { version = "0.3", features = ["Document", "EventInit", "HtmlSelectElement"] }
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+
+[lints]
+workspace = true
