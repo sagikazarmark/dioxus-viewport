@@ -67,8 +67,15 @@ worker-test *args: install
     devenv processes wait
     DEMO_WORKER=1 devenv shell -- just demo e2e "$@"
 
-dry-run: build
-    npm exec -- cf deploy dist/public --dry-run
+# cf auto-detects the root index.html template as a site. Wrangler honors assetsDirectory.
+[arg("target", pattern="production|preview")]
+package target="production":
+    @test -s dist/public/index.html
+    CLOUDFLARE_PREVIEW_BUILD={{ if target == "preview" { "true" } else { "false" } }} ./node_modules/.bin/cf-wrangler build
+    diff -qr dist/public .cloudflare/output/v1/workers/default/assets
+
+dry-run: build package
+    ./node_modules/.bin/cf deploy --prebuilt --dry-run
 
 # Keep the isolated renderer builds separate from the gallery.
 viewer-build:
@@ -80,16 +87,11 @@ three-d:
     dx bundle --locked --release --platform web --fullstack false --debug-symbols false --no-default-features --features three-d --out-dir target/three-d
 
 [group("deployment")]
-deploy:
-    @test -s dist/public/index.html
-    ./node_modules/.bin/cf deploy dist/public
+deploy: package
+    ./node_modules/.bin/cf deploy --prebuilt
 
 # Deploy a named preview for a pull request.
 [group("deployment")]
-[positional-arguments]
-preview pull_request:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    test -s dist/public/index.html
-    [[ "$1" =~ ^[0-9]+$ ]]
-    ./node_modules/.bin/cf previews deploy dist/public --preview-name="pr-$1"
+[arg("pull_request", pattern="[0-9]+")]
+preview pull_request: (package "preview")
+    ./node_modules/.bin/cf previews deploy --prebuilt --preview-name="pr-{{ pull_request }}"
