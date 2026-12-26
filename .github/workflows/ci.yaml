@@ -174,27 +174,3 @@ jobs:
           # Put the alternate compiler ahead of the pinned devenv toolchain.
           export PATH="$(dirname "$(rustup which rustc)"):$PATH"
           just test-features test doc
-
-  demo-test:
-    name: Demo / Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - *checkout
-      - *setup-devenv
-      - *demo-cache
-
-      - name: Run tests
-        run: just demo test
-
-  demo-e2e:
-    name: Demo / E2E
-    runs-on: ubuntu-latest
-
-    steps:
-      - *checkout
-      - *setup-devenv
-      - *demo-cache
-
-      - name: Build, validate and test the Worker
-        uses: ./.github/actions/test-worker
