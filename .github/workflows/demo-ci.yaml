@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: demo-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -22,6 +26,7 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - &checkout
@@ -43,20 +48,34 @@ jobs:
       - name: Check dependencies
         run: just demo deny
 
-  test:
-    name: Tests
+  clippy:
+    name: Clippy
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - *checkout
       - *setup-devenv
-      - &demo-cache
-        name: Set up demo Rust cache
+      - &rust-cache
+        name: Set up Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: demo
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
+
+      - name: Lint demo
+        run: just demo clippy
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
 
       - name: Run tests
         run: just demo test
@@ -64,11 +83,23 @@ jobs:
   e2e:
     name: E2E
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       - *checkout
       - *setup-devenv
-      - *demo-cache
+      - *rust-cache
 
-      - name: Build, validate and test the Worker
-        uses: ./.github/actions/test-worker
+      - name: Build and validate Worker
+        run: just demo dry-run
+
+      - name: Run Playwright
+        run: just demo e2e-production
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-e2e
+          path: demo/build/playwright
+          retention-days: 7

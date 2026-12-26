@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import gallery from "./playwright.config";
+import demo from "./playwright.config";
 
 function viewportProject(name: string, width: number, height: number) {
   return {
@@ -10,15 +10,18 @@ function viewportProject(name: string, width: number, height: number) {
 }
 
 export default defineConfig({
+  forbidOnly: !!process.env.CI,
+  workers: 1,
+  globalSetup: demo.globalSetup,
+  webServer: demo.webServer,
   testDir: "./e2e",
-  globalSetup: gallery.globalSetup,
   testMatch: "screenshots.ts",
   timeout: 180_000,
-  workers: 1,
   use: {
-    ...gallery.use,
+    ...demo.use,
     colorScheme: "light",
     contextOptions: { reducedMotion: "reduce" },
+    video: "off",
   },
   projects: [
     viewportProject("mobile", 390, 844),
