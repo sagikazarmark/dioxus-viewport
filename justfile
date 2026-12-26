@@ -6,16 +6,18 @@ set ignore-comments
 mod demo
 
 # Run the local CI jobs, including the demo, without deploying.
-ci: fmt clippy test package doc build build-wasm test-features independence audit deny test-browser browser browser-webgpu browser-three-d demo::test demo::dry-run demo::worker-test
+ci: ci-lib demo::ci
+
+# The renderer tests use isolated viewers to exercise the library.
+ci-lib: fmt clippy test package doc build build-wasm test-features independence audit deny test-browser browser browser-webgpu browser-three-d
     # Reuse the isolated viewer built by `browser`.
     if [ "{{os()}}" = linux ]; then just --no-deps test-vulkan firefox-software; fi
 
 alias check := ci
 
-# Check both Rust workspaces.
+# Check formatting.
 fmt:
     cargo fmt --all --check
-    cargo fmt --manifest-path demo/Cargo.toml --check
 
 clippy:
     cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
@@ -32,15 +34,13 @@ test-traces:
 package:
     cargo publish --dry-run --workspace --locked
 
-# Audit both Cargo lockfiles.
+# Audit Cargo.lock for vulnerable crates.
 audit:
     cargo audit
-    cargo audit --file demo/Cargo.lock
 
-# Check advisories, licenses, dependency bans and sources for both workspaces.
+# Check advisories, licenses, dependency bans and sources.
 deny:
     cargo deny --workspace --all-features --locked check
-    cargo deny --manifest-path demo/Cargo.toml --workspace --all-features --locked --config deny.toml check
 
 # Exercise the Dioxus component lifecycle in headless Firefox.
 test-browser:

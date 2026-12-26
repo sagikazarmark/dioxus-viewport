@@ -2,6 +2,21 @@ set lazy
 set default-list
 set ignore-comments
 
+# Run the demo checks.
+ci: fmt audit deny test dry-run worker-test
+
+# Check formatting.
+fmt:
+    cargo fmt --check
+
+# Audit the demo lockfile.
+audit:
+    cargo audit
+
+# Use the same dependency policy as the library.
+deny:
+    cargo deny --workspace --all-features --locked --config ../deny.toml check
+
 [private]
 install:
     npm ci --ignore-scripts --no-audit --no-fund
