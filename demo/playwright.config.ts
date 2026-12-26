@@ -7,10 +7,12 @@ const baseURL = process.env.DEMO_WORKER === "1"
 
 export default defineConfig({
   testDir: "./e2e",
-  globalSetup: "./e2e/readiness.ts",
+  globalSetup: process.env.DEMO_WORKER === "1" ? undefined : "./e2e/readiness.ts",
   outputDir: "./build/playwright/test-results",
-  workers: 1,
+  fullyParallel: false,
+  forbidOnly: !!process.env.CI,
   retries: 0,
+  workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: [

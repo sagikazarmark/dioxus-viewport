@@ -8,10 +8,15 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
 jobs:
   production:
     name: Production
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     if: github.event_name == 'push'
 
     environment:
@@ -45,10 +50,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
 
-      - &build
-        name: Build and package demo
-        shell: devenv shell -- bash -e {0}
-        run: just demo::build demo::package ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      - &prepare-cloudflare
+        name: Prepare Cloudflare deployment
+        run: just demo prepare-cloudflare ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
 
       - &auth-cf
         name: Authenticate to Cloudflare
@@ -62,17 +66,19 @@ jobs:
         uses: sagikazarmark/actions/cf-deploy@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: demo
-          shell: devenv shell -- bash -e {0}
           prebuilt: true
+          shell: devenv shell -- bash -e {0}
           message: ${{ github.sha }}
 
   preview:
     name: Preview
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.type != 'Bot' && !endsWith(github.actor, '[bot]')
+      github.event.pull_request.user.type != 'Bot' &&
+      !endsWith(github.actor, '[bot]')
 
     environment:
       name: demo-preview
@@ -91,7 +97,7 @@ jobs:
       - *checkout
       - *setup-devenv
       - *rust-cache
-      - *build
+      - *prepare-cloudflare
       - *auth-cf
 
       - name: Deploy preview
@@ -99,6 +105,6 @@ jobs:
         uses: sagikazarmark/actions/cf-preview@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: demo
-          shell: devenv shell -- bash -e {0}
           prebuilt: true
+          shell: devenv shell -- bash -e {0}
           comment: true

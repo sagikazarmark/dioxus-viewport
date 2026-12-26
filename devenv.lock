@@ -22,11 +22,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796529390,
-        "narHash": "sha256-A92VGIZjKA6wCznW0FQU+MIreKI3XuUOtgOekv8kXco=",
+        "lastModified": 1797982786,
+        "narHash": "sha256-67MIlTj67u53iiD4jUWpKpE6JPGtjcLLWgR0nki3MhU=",
         "owner": "sagikazarmark",
         "repo": "devenv-extras",
-        "rev": "55e36005a1104c6cfcb66671993c6dc62f14f8e3",
+        "rev": "85ce344608207623c000920090a76d0b7d46027d",
         "type": "github"
       },
       "original": {
