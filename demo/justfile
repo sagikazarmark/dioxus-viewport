@@ -3,7 +3,7 @@ set default-list
 set ignore-comments
 
 # Run the demo checks.
-ci: fmt audit deny clippy test dry-run e2e-production
+ci: fmt audit deny clippy test build e2e-production
 
 # Check formatting.
 fmt:
@@ -44,14 +44,15 @@ clippy: build-assets
     cargo clippy --locked --target wasm32-unknown-unknown --no-default-features --features wgpu -- -D warnings
     cargo clippy --locked --target wasm32-unknown-unknown --no-default-features --features three-d -- -D warnings
 
-# Build the gallery once so local tests and deployment use the same files.
-build: build-assets
-    rm -rf target/dx/demo/release/web/public dist
-    dx bundle --locked --release --platform web --fullstack false --debug-symbols false --out-dir dist
-    cp _headers dist/public/
-    for package in tailwindcss daisyui; do \
-        echo "$package"; cat "node_modules/$package/LICENSE"; echo; \
-    done > dist/public/css-licenses.txt
+# Stage the Nix-built site and any Worker modules for tests and deployment.
+[working-directory("..")]
+build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(devenv build --no-tui outputs.demo | jq -er '."outputs.demo"')
+    rm -rf demo/dist
+    cp -R "$out" demo/dist
+    chmod -R u+w demo/dist
 
 # Serve the existing production bundle locally.
 [positional-arguments]
@@ -85,19 +86,6 @@ e2e-production *args:
     devenv processes wait
     DEMO_WORKER=1 devenv shell -- just demo e2e "$@"
 
-# cf auto-detects the root index.html template as a site. Wrangler honors assetsDirectory.
-[arg("target", pattern="production|preview")]
-package target="production":
-    @test -s dist/public/index.html
-    CLOUDFLARE_PREVIEW_BUILD={{ if target == "preview" { "true" } else { "false" } }} ./node_modules/.bin/cf-wrangler build
-    diff -qr dist/public .cloudflare/output/v1/workers/default/assets
-
-[arg("target", pattern="production|preview")]
-prepare-cloudflare target="production": build (package target)
-
-dry-run: prepare-cloudflare
-    ./node_modules/.bin/cf deploy --prebuilt --dry-run
-
 # Keep the isolated renderer builds separate from the gallery.
 viewer-build:
     rm -rf target/dx/demo/release/web/public target/wgpu/public
@@ -108,14 +96,14 @@ three-d:
     dx bundle --locked --release --platform web --fullstack false --debug-symbols false --no-default-features --features three-d --out-dir target/three-d
 
 [group("deployment")]
-deploy: package
-    ./node_modules/.bin/cf deploy --prebuilt
+deploy: install build
+    ./node_modules/.bin/cf deploy
 
 # Deploy a named preview for a pull request.
 [group("deployment")]
 [arg("pull_request", pattern="[0-9]+")]
-preview pull_request: (package "preview")
-    ./node_modules/.bin/cf previews deploy --prebuilt --preview-name="pr-{{ pull_request }}"
+preview pull_request: install build
+    ./node_modules/.bin/cf previews deploy --preview-name="pr-{{ pull_request }}"
 
 # Backwards-compatible entry point for existing bundles.
 alias worker-test := e2e-production
