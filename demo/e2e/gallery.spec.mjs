@@ -105,7 +105,10 @@ test('gallery navigation, linked renderers and local STL recovery', async ({page
   assert(point && (await pixels(canvases.last(),blue)).count>1000);
   await canvases.first().click({position:point});
   await page.waitForFunction(()=>document.querySelector('output').textContent.includes('Face'));
-  for (const canvas of await canvases.all()) assert((await pixels(canvas,orange)).count>50);
+  // The text updates before both renderers have presented the selected face.
+  for (const canvas of await canvases.all()) {
+    await expect.poll(async ()=>(await pixels(canvas,orange)).count).toBeGreaterThan(50);
+  }
   await follow('/triangle',1);
   await expect(page.locator('pre')).toContainText('Mesh::indexed');
   await follow('/linked',3);
