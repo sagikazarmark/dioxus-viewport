@@ -14,6 +14,10 @@ for (const path of ["/", "/triangle", "/linked", "/tools", "/renderers", "/appea
       await page.waitForFunction(() =>
         getComputedStyle(document.documentElement).getPropertyValue("--color-base-100").trim() !== ""
       );
+      // Avoid measuring button contrast midway through the saved theme transition.
+      await page.waitForFunction(() =>
+        !document.getAnimations().some(animation => animation instanceof CSSTransition)
+      );
 
       const { violations } = await new AxeBuilder({ page }).analyze();
       if (violations.length) {

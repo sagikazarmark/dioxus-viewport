@@ -88,7 +88,8 @@ test('gallery navigation, linked renderers and local STL recovery', async ({page
   },initial[0]);
   await button('Reset camera').click();
   const pixels = async (canvas, test)=>{
-    const {data,width,height} = PNG.sync.read(await canvas.screenshot());
+    // Playwright click positions are CSS pixels, even on a HiDPI display.
+    const {data,width,height} = PNG.sync.read(await canvas.screenshot({scale:'css'}));
     let count=0, point;
     for (let y=50;y<height-50;y++) for(let x=45;x<width-45;x++){
       const p=4*(y*width+x);
