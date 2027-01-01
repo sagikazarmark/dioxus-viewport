@@ -100,9 +100,9 @@ jobs:
   e2e:
     name: E2E (${{ matrix.browser }})
     needs: build
-    # Playwright Firefox blocks WebGL2 on Linux even under Xvfb. Library CI
-    # also exercises the native Linux Firefox build with software rendering.
-    runs-on: ${{ matrix.browser == 'firefox' && 'macos-latest' || 'ubuntu-latest' }}
+    # On Linux, Playwright Firefox blocks WebGL2 and WebKit screenshots miss
+    # updates to the second canvas. Library CI also runs native Linux Firefox.
+    runs-on: ${{ matrix.browser == 'chromium' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
