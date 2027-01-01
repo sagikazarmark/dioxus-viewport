@@ -63,16 +63,7 @@ worker *args:
 # Exercise the running gallery with Playwright.
 [positional-arguments]
 e2e *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    # Headless Firefox on Linux disables WebGL2. Match the firefox-software check.
-    if [[ "{{os()}}" == linux && "${E2E_BROWSER:-}" == firefox ]]; then
-        export MOZ_ENABLE_WAYLAND=0 LIBGL_ALWAYS_SOFTWARE=1
-        export __EGL_VENDOR_LIBRARY_FILENAMES="$VIEWPORT_MESA/share/glvnd/egl_vendor.d/50_mesa.json"
-        export LD_LIBRARY_PATH="$VIEWPORT_MESA/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-        exec xvfb-run --auto-display -s '-screen 0 1600x1080x24' npm test -- --headed "$@"
-    fi
-    exec npm test -- "$@"
+    npm test -- "$@"
 
 # Capture all routes at mobile, tablet and desktop sizes.
 [positional-arguments]
