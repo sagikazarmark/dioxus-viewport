@@ -1,6 +1,15 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("the splash uses the saved theme before Wasm starts", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("demo-theme", "dark"));
+  await page.route(/\.wasm(?:\?|$)/, route => route.abort());
+  await page.goto("/tools");
+  await expect(page.locator("#splash")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+});
+
 for (const path of ["/", "/triangle", "/linked", "/tools", "/renderers", "/appearance", "/playground"]) {
   for (const theme of ["light", "dark"]) {
     test(`accessibility: ${path} (${theme})`, async ({ page }, testInfo) => {
@@ -12,7 +21,7 @@ for (const path of ["/", "/triangle", "/linked", "/tools", "/renderers", "/appea
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator("main canvas").first()).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Demo navigation" })).toBeVisible();
-      // Dioxus inserts the stylesheet after navigation. Scan the themed page.
+      // Check the theme tokens before scanning the page.
       await page.waitForFunction(() =>
         getComputedStyle(document.documentElement).getPropertyValue("--color-base-100").trim() !== ""
       );

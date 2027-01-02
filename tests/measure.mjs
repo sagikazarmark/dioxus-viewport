@@ -72,8 +72,8 @@ function stats(values) {
 }
 
 export async function measure(page,ready,root,backend) {
-  const files = (await readdir(`${root}/assets`)).filter(f=>/\.(js|wasm)$/.test(f));
-  assert.equal(files.length,2,'stale demo assets');
+  const files = (await readdir(`${root}/assets`)).filter(f=>/\.(js|wasm|css)$/.test(f));
+  assert.equal(files.length,3,'stale demo assets');
   let raw = 0, gzip = 0;
   for (const file of ['index.html',...files.map(f=>`assets/${f}`)]) {
     const data = await readFile(`${root}/${file}`);

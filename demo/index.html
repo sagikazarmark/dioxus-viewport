@@ -4,8 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{app_title}</title>
+    <script>
+      // Apply the saved palette before the splash or gallery can paint.
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem("demo-theme"); } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="main"></div>
+    <div id="splash" role="status" class="fixed inset-0 flex flex-col items-center justify-center gap-3 text-sm font-medium bg-base-100">
+      <span class="loading loading-ring loading-lg text-primary motion-reduce:hidden" aria-hidden="true"></span>
+      Loading...
+    </div>
   </body>
 </html>

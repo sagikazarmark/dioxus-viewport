@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./src/**/*.rs";
+@source "./index.html";
 
 @plugin "daisyui" {
   themes: light --default, dark --prefersdark;
@@ -54,3 +55,5 @@
 :root[data-theme="light"] .dxc-system { --dxc-light-on: initial; --dxc-dark-on: ; }
 :root[data-theme="dark"] .dxc-system { --dxc-light-on: ; --dxc-dark-on: initial; }
 .source-scroll pre { overflow: visible; width: max-content; min-width: 100%; }
+
+#main:not(:empty) + #splash { display: none; }

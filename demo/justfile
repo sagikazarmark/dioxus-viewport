@@ -97,13 +97,13 @@ three-d:
 
 [group("deployment")]
 deploy: install build
-    ./node_modules/.bin/cf deploy
+    ./node_modules/.bin/cf deploy dist/public
 
 # Deploy a named preview for a pull request.
 [group("deployment")]
 [arg("pull_request", pattern="[0-9]+")]
 preview pull_request: install build
-    ./node_modules/.bin/cf previews deploy --preview-name="pr-{{ pull_request }}"
+    ./node_modules/.bin/cf previews deploy dist/public --preview-name="pr-{{ pull_request }}"
 
 # Backwards-compatible entry point for existing bundles.
 alias worker-test := e2e-production

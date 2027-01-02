@@ -7,7 +7,11 @@ use crate::pages::*;
 use dioxus::prelude::*;
 
 pub const REPO: &str = "https://github.com/sagikazarmark/dioxus-viewport";
-const CSS: Asset = asset!("/assets/style.css");
+#[used]
+static STYLE: Asset = asset!(
+    "/assets/style.css",
+    AssetOptions::css().with_static_head(true)
+);
 
 #[derive(Routable, Clone, PartialEq, Debug)]
 pub enum Route {
@@ -32,7 +36,6 @@ pub enum Route {
 
 pub(super) fn app() -> Element {
     rsx! {
-        document::Stylesheet { href: CSS }
         Router::<Route> {}
     }
 }
