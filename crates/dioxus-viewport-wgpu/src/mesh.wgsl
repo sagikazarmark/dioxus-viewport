@@ -80,8 +80,11 @@ struct Edge {
     let across = select(-pad,pad,(corner & 1u) != 0u);
     let base = select(first,last,at_end);
     let xy = base.xy + (tangent*along + normal*across)/half_size;
-    // Extending the strip for round caps must not shift depth along the edge.
-    let depth = base.z + along * slope - view.stroke.w;
+    // At a receding crease, face and stroke samples can differ by up to
+    // a pixel along the segment. Allow for that depth change in addition
+    // to the stroke radius, keeping the offset bounded for end-on edges.
+    let bias = min(view.stroke.w + abs(slope), 0.001);
+    let depth = base.z + along * slope - bias;
     return Edge(vec4f(xy,depth,1.),vec3f(select(0.,len,at_end)+along,across,len));
 }
 fn output_color(rgb: vec3f) -> vec4f {

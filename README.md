@@ -201,11 +201,13 @@ causes initialization to fail. Use a [WebGL2-only build](crates/dioxus-viewport/
 for those browsers.
 
 With `show_edges: true`, the wgpu viewport draws antialiased feature edges
-one CSS pixel wide. Set `Appearance.edge_width` to change the width. Below,
-the same 2× display shows the old one-device-pixel lines (left) and the
-new strokes (right), with a 3× detail underneath. Both use 4× MSAA.
+one CSS pixel wide. Set `Appearance.edge_width` to change the width, or
+use `show_edges: false` for shading alone. Below, the same corner appears
+with gaps from depth testing (left), corrected outlines (center), and
+shading alone (right). All three use 4× MSAA on a 2× display, with a
+3× detail underneath.
 
-![Thin, uneven lines compared with smooth screen-space edges on a block](docs/images/antialiasing.png)
+![A receding crease with a broken outline, a continuous outline, and no outline](docs/images/antialiasing.png)
 
 The viewport requests 4× multisample antialiasing (MSAA) by default but
 prioritizes native resolution when the memory budget cannot fit both.

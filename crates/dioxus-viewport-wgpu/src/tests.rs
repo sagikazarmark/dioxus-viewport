@@ -248,7 +248,7 @@ fn pixels() {
     assert_eq!(pipe.metrics().frame.instances.uploads, 2);
 
     // A stroke halfway between pixel centers should cover both rows, even
-    // without MSAA. Integrate across the face, including a hidden segment.
+    // without MSAA. Integrate across the face, including hidden segments.
     let mut plate = Packet::indexed(
         vec![[-1., -1., 0.], [1., -1., 0.], [1., 1., 0.], [-1., 1., 0.]],
         vec![[0, 1, 2], [0, 2, 3]],
@@ -258,6 +258,8 @@ fn pixels() {
     plate.edges = vec![
         [[-0.5, 0., 0.], [0.5, 0., 0.]],
         [[-0.5, 0.2, -0.1], [0.5, 0.2, -0.1]],
+        // Nearly end-on: an unbounded slope bias would expose this edge.
+        [[0.004, -0.2, -0.06], [0.012, -0.2, -0.18]],
     ];
     let plate = Scene::single(plate);
     let top = Pose::oriented(Orientation::Top).view(&plate, 1., Projection::Orthographic);
