@@ -49,7 +49,7 @@ jobs:
       - name: Check formatting
         run: just fmt
 
-      - name: Lint GitHub Actions workflows
+      - name: Lint workflows
         run: just check-workflows
 
   clippy:
@@ -88,7 +88,7 @@ jobs:
       - name: Check native rendering with Mesa Lavapipe
         run: just test-vulkan
 
-      - name: Dry run publish
+      - name: Verify packages
         run: just package
 
       - name: Verify packaged consumers offline
@@ -97,7 +97,7 @@ jobs:
           just rehearse
 
   doc:
-    name: Doc
+    name: Docs
     runs-on: ubuntu-latest
 
     steps:
@@ -105,7 +105,7 @@ jobs:
       - *setup-devenv
       - *rust-cache
 
-      - name: Doc
+      - name: Build documentation
         run: just doc
 
   audit:
@@ -139,7 +139,7 @@ jobs:
       - *setup-devenv
 
       - &demo-cache
-        name: Set up demo Rust cache
+        name: Set up Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: demo
