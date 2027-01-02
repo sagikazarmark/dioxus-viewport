@@ -249,11 +249,20 @@ impl Web {
             queue,
         } = gpu;
         let info = adapter.get_info();
-        let config = surface
+        let mut config = surface
             .get_default_config(&adapter, 1, 1)
             .ok_or("no canvas format")?;
         let fault = Fault::default();
         if info.backend == Backend::Gl {
+            // Use the shader's WebGPU color encoding so WebGL2 can resolve
+            // MSAA in RGBA8 and present without wgpu's fullscreen sRGB pass.
+            if surface
+                .get_capabilities(&adapter)
+                .formats
+                .contains(&TextureFormat::Rgba8Unorm)
+            {
+                config.format = TextureFormat::Rgba8Unorm;
+            }
             let fault = fault.clone();
             device.on_uncaptured_error(Box::new(move |e| {
                 let _ = fault.set(format!("GPU: {e}"));
@@ -261,13 +270,15 @@ impl Web {
         }
         device.push_error_scope(ErrorFilter::OutOfMemory);
         device.push_error_scope(ErrorFilter::Validation);
-        let pipe = Pipeline::new(&device, config.format);
         let flags = |format| adapter.get_texture_format_features(format).flags;
         let supports_msaa = flags(config.format).contains(
             TextureFormatFeatureFlags::MULTISAMPLE_X4
                 | TextureFormatFeatureFlags::MULTISAMPLE_RESOLVE,
         ) && flags(super::DEPTH)
             .contains(TextureFormatFeatureFlags::MULTISAMPLE_X4);
+        // Avoid rebuilding all pipelines on the first default frame.
+        let samples = super::Appearance::default().sample_count(supports_msaa);
+        let pipe = Pipeline::with_samples(&device, config.format, samples);
         surface.configure(&device, &config);
         let (context, name, adapter) = match info.backend {
             Backend::Gl => {
@@ -360,6 +371,8 @@ impl Web {
             self.pipe = next;
         }
         self.pipe.appearance = settings;
+        // Include supersampling and any device or budget limits, not just DPR.
+        self.pipe.pixels_per_css = (f64::from(targets.pixels[1]) / css[1].max(1.)) as f32;
         targets
     }
 

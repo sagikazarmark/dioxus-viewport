@@ -200,8 +200,19 @@ adapter or device. After connection, missing device-loss or error monitoring
 causes initialization to fail. Use a [WebGL2-only build](crates/dioxus-viewport/README.md#platform-support)
 for those browsers.
 
-On the wgpu path, `Appearance` controls lighting, resolution, multisampling,
-and shadows. Set `views` to the number of canvases sharing `budget_mib`.
+With `show_edges: true`, the wgpu viewport draws antialiased feature edges
+one CSS pixel wide. Set `Appearance.edge_width` to change the width, or
+use `show_edges: false` for shading alone. Below, the same corner appears
+with gaps from depth testing (left), corrected outlines (center), and
+shading alone (right). All three use 4× MSAA on a 2× display, with a
+3× detail underneath.
+
+![A receding crease with a broken outline, a continuous outline, and no outline](docs/images/antialiasing.png)
+
+The viewport requests 4× multisample antialiasing (MSAA) by default but
+prioritizes native resolution when the memory budget cannot fit both.
+Set `Appearance.msaa` to `false` to opt out. Set `views` to the number
+of canvases sharing `budget_mib`.
 `onframe` reports CPU submission time, backing dimensions, and actual sample
 count. It does not measure when the browser presents the frame.
 

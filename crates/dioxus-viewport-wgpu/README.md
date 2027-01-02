@@ -73,6 +73,10 @@ The Web host divides 128–512 MiB by simultaneous views and reserves
 two generations. It limits each side to 4096 or the device maximum and
 area to four million pixels (six million when requesting MSAA, including
 unsupported requests). Four samples need color resolve and depth support.
+The Web host prioritizes native resolution over four samples, and four
+samples over extra resolution requested with `scale` above 1. Feature
+edges use screen-space coverage even with a single sample. Their default
+width is one CSS pixel on the Web and one target pixel in `Pipeline::new`.
 `Targets::bytes` estimates one generation, excluding geometry, drivers and
 browser compositor. Upload misses use a separate 512 MiB conservative
 payload ceiling before seam expansion. Temporary maps and active meshes

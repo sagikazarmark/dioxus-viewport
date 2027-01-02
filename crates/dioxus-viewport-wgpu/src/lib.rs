@@ -33,6 +33,7 @@ struct View {
     key: [f32; 4],
     fill: [f32; 4],
     toward_eye: [f32; 4],
+    stroke: [f32; 4],
 }
 
 impl View {
@@ -45,6 +46,7 @@ impl View {
             key: [-0.4, -0.5, 0.8, 0.],
             fill: [0.9, 0.4, 0.3, 0.],
             toward_eye: camera.light_vector([0., 0., 1.]),
+            stroke: [0.; 4],
             selection: style
                 .selected
                 .map_or([0; 4], |h| [h.revision, h.part.0, h.instance.0, h.face.0]),
@@ -73,6 +75,7 @@ pub struct Pipeline {
     format: TextureFormat,
     samples: u32,
     appearance: Appearance,
+    pixels_per_css: f32,
     floor: f32,
     sphere: [f32; 4],
     map: Option<directional::Map>,
@@ -121,8 +124,8 @@ impl Pipeline {
             bind_group_layouts: &[&bindings],
             push_constant_ranges: &[],
         });
-        let make = |entry, topology, buffers: &[VertexBufferLayout<'_>]| {
-            let solid = topology == PrimitiveTopology::TriangleList;
+        let make = |entry, buffers: &[VertexBufferLayout<'_>]| {
+            let edge = entry == "line";
             device.create_render_pipeline(&RenderPipelineDescriptor {
                 label: Some(entry),
                 layout: Some(&layout),
@@ -133,17 +136,21 @@ impl Pipeline {
                     buffers,
                 },
                 primitive: PrimitiveState {
-                    topology,
+                    topology: if edge {
+                        PrimitiveTopology::TriangleStrip
+                    } else {
+                        PrimitiveTopology::TriangleList
+                    },
                     ..Default::default()
                 },
                 depth_stencil: Some(DepthStencilState {
                     format: DEPTH,
                     depth_write_enabled: entry == "vertex",
                     // Exact depth ties agree with Scene::pick: first solid wins.
-                    depth_compare: if solid {
-                        CompareFunction::Less
-                    } else {
+                    depth_compare: if edge {
                         CompareFunction::LessEqual
+                    } else {
+                        CompareFunction::Less
                     },
                     stencil: Default::default(),
                     bias: Default::default(),
@@ -154,9 +161,13 @@ impl Pipeline {
                 },
                 fragment: Some(FragmentState {
                     module: &shader,
-                    entry_point: Some("fragment"),
+                    entry_point: Some(if edge { "stroke" } else { "fragment" }),
                     compilation_options: Default::default(),
-                    targets: &[Some(format.into())],
+                    targets: &[Some(ColorTargetState {
+                        format,
+                        blend: edge.then_some(BlendState::ALPHA_BLENDING),
+                        write_mask: ColorWrites::ALL,
+                    })],
                 }),
                 multiview: None,
                 cache: None,
@@ -167,18 +178,11 @@ impl Pipeline {
             step_mode: VertexStepMode::Vertex,
             attributes: &vertex_attr_array![0=>Float32x3],
         };
-        let instances = VertexBufferLayout {
-            array_stride: size_of::<InstanceData>() as u64,
-            step_mode: VertexStepMode::Instance,
-            attributes: &vertex_attr_array![3=>Float32x3,4=>Float32x3,5=>Uint32x3,
-                6=>Float32x3,7=>Float32x3,8=>Float32x3],
-        };
         let solid = make(
             "vertex",
-            PrimitiveTopology::TriangleList,
             &[
                 position.clone(),
-                instances.clone(),
+                InstanceData::LAYOUT,
                 VertexBufferLayout {
                     array_stride: 12,
                     step_mode: VertexStepMode::Vertex,
@@ -191,12 +195,18 @@ impl Pipeline {
                 },
             ],
         );
-        let shadow = make(
-            "shadow",
-            PrimitiveTopology::TriangleList,
-            &[position.clone(), instances.clone()],
+        let shadow = make("shadow", &[position, InstanceData::LAYOUT]);
+        let line = make(
+            "line",
+            &[
+                VertexBufferLayout {
+                    array_stride: 24,
+                    step_mode: VertexStepMode::Instance,
+                    attributes: &vertex_attr_array![0=>Float32x3,1=>Float32x3],
+                },
+                InstanceData::EDGE_LAYOUT,
+            ],
         );
-        let line = make("line", PrimitiveTopology::LineList, &[position, instances]);
         Self {
             solid,
             line,
@@ -216,6 +226,7 @@ impl Pipeline {
             samples,
             format,
             appearance: Appearance::default(),
+            pixels_per_css: 1.,
             floor: 0.,
             sphere: [0., 0., 0., 1.],
             map: None,
@@ -304,6 +315,11 @@ impl Pipeline {
             });
         }
         let mut view = View::new(camera, style);
+        let radius = 0.5 * self.appearance.edge_width * self.pixels_per_css;
+        // A small screen-relative depth offset keeps the stroke centered on
+        // slanted faces without moving the solid depth used for occlusion.
+        let bias = (radius * camera.height / (h as f32 * camera.far)).clamp(0.000002, 0.001);
+        view.stroke = [w as f32, h as f32, radius, bias];
         // Both Classic and fragment lighting produce linear RGB. sRGB
         // attachments perform this conversion in hardware.
         let encode = !self.format.is_srgb();

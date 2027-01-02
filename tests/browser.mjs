@@ -108,6 +108,28 @@ try {
   // Keep the reload tour; isolate the first navigation in qualification.
   const reload=!process.env.QUALIFY||process.env.QUALIFY_RELOAD==='1';
   if(reload){
+    if (!triangle && backend==='wgpu' && !benchmark && !process.env.QUALIFY && [1,2].includes(dpr)) {
+      // Reproduce the receding roof crease on the cyan sample. At this angle
+      // partial depth rejection used to leave a light gap every ~13 columns.
+      await page.addStyleTag({content:`
+        .views section:first-child { position:fixed; left:0; top:0; width:802px; height:452px; z-index:5 }
+        .views svg { visibility:hidden }
+      `});
+      const orbit=canvas.first();
+      await page.waitForFunction(()=>document.querySelector('canvas').width===800*devicePixelRatio);
+      for (const [key,count] of [['ArrowRight',3],['ArrowUp',2],['=',4]]) {
+        for (let i=0;i<count;i++) await orbit.press(key);
+      }
+      const {data,width}=PNG.sync.read(await orbit.screenshot());
+      assert.equal(width,800*dpr);
+      // Follow the interior of the diagonal from (340,191) to (398,137).
+      // Allow subpixel placement, but require a continuous core of dark ink.
+      for (let x=345*dpr;x<392*dpr;x++) {
+        const y=Math.round(191*dpr-(x-339.5*dpr)*107/116);
+        const green=[-3,-2,-1,0,1,2,3].map(dy=>data[4*((y+dy)*width+x)+1]);
+        assert(Math.min(...green)<(dpr===2?70:130),`gap in roof edge at column ${x}: ${green}`);
+      }
+    }
     await page.reload();
     await ready();
   }
@@ -586,7 +608,7 @@ try {
       const counter=page.locator('section small').last();
       for (const [name,scale,samples,shadow] of [
         ['Legacy',1,1],['Light only',1,1],['Key shadows',1,1,true],
-        ['Scale only',1.25,1],['AA only',1,4],['Fast',.65,1],['High',1.25,4]
+        ['Scale only',1.25,1],['AA only',1,4],['Wide edges',1,1],['Fast',.65,1],['High',1.25,4]
       ]) {
         const before=Number(await counter.getAttribute('data-submissions'));
         assert(before>0);

@@ -9,11 +9,35 @@ type Point = [f32; 3];
 
 #[derive(Clone, Copy, Pod, Zeroable)]
 #[repr(C)]
-pub(super) struct InstanceData {
+struct Transform {
     translation: Point,
+    rotation: [Point; 3],
+}
+
+#[derive(Clone, Copy, Pod, Zeroable)]
+#[repr(C)]
+pub(super) struct InstanceData {
     color: Point,
     ids: [u32; 3],
-    rotation: [Point; 3],
+    // Solids read the first transform per body. Edges instance the segments
+    // instead, reading one transform per strip corner. WebGL2 has no portable
+    // constant vertex stride. Repeat the small pose, not every mesh segment.
+    corners: [Transform; 4],
+}
+
+impl InstanceData {
+    pub const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
+        array_stride: size_of::<Self>() as u64,
+        step_mode: wgpu::VertexStepMode::Instance,
+        attributes: &wgpu::vertex_attr_array![4=>Float32x3,5=>Uint32x3,3=>Float32x3,
+                6=>Float32x3,7=>Float32x3,8=>Float32x3],
+    };
+
+    pub const EDGE_LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
+        array_stride: size_of::<Transform>() as u64,
+        step_mode: wgpu::VertexStepMode::Vertex,
+        attributes: &wgpu::vertex_attr_array![3=>Float32x3,6=>Float32x3,7=>Float32x3,8=>Float32x3],
+    };
 }
 
 #[derive(Clone)]
@@ -116,8 +140,10 @@ fn groups(scene: &Scene) -> (Vec<Group>, Vec<Run>) {
             });
         }
         groups[slot].instances.push(InstanceData {
-            rotation: b.rotation,
-            translation: b.translation,
+            corners: [Transform {
+                rotation: b.rotation,
+                translation: b.translation,
+            }; 4],
             color: b.color,
             ids: [b.mesh.revision, b.part.0, b.instance.0],
         });
@@ -287,8 +313,16 @@ impl Batches {
         for run in &self.runs {
             if let Some((lines, n)) = &self.entries[run.slot].geometry.lines {
                 pass.set_vertex_buffer(0, lines.slice(..));
-                pass.set_vertex_buffer(1, self.slice(run));
-                pass.draw(0..*n, 0..run.count);
+                let stride = size_of::<InstanceData>() as u64;
+                let offset = std::mem::offset_of!(InstanceData, corners) as u64;
+                for i in run.first..run.first + run.count {
+                    let start = u64::from(i) * stride;
+                    let poses = self.instances[run.slot]
+                        .0
+                        .slice(start + offset..start + stride);
+                    pass.set_vertex_buffer(1, poses);
+                    pass.draw(0..4, 0..*n);
+                }
             }
         }
     }
@@ -327,10 +361,7 @@ impl Upload<'_> {
             lines: if s.lines.is_empty() {
                 None
             } else {
-                Some((
-                    self.buffer("lines", &s.lines, vertex),
-                    (s.lines.len() * 2) as u32,
-                ))
+                Some((self.buffer("lines", &s.lines, vertex), s.lines.len() as u32))
             },
         };
         (geometry, self.writes.bytes - start)
@@ -424,7 +455,7 @@ mod tests {
         assert_eq!(batches.len(), 1);
         assert_eq!(batches[0].instances.len(), 3);
         let last = batches[0].instances[2];
-        assert_eq!(last.translation, [400., 0., 0.]);
+        assert_eq!(last.corners[0].translation, [400., 0., 0.]);
         assert_eq!(last.color, [0., 0.4, 1.]);
         assert_eq!(last.ids, [0, 22, 4]);
     }
@@ -469,9 +500,9 @@ mod tests {
         assert!(Arc::ptr_eq(&second[0].source.mesh, &moved.bodies()[0].mesh));
         let data = groups(&moved).0[0].instances[1];
         assert_eq!(data.ids, [7, 42, 1]);
-        assert_eq!(data.rotation, b.rotation);
+        assert_eq!(data.corners[0].rotation, b.rotation);
         assert_eq!(data.color, b.color);
-        assert_eq!(data.translation, b.translation);
+        assert_eq!(data.corners[0].translation, b.translation);
         let (_, stats) = submit(&first, &moved, true);
         assert_eq!((stats.misses, stats.hits), (1, 0));
 
@@ -551,7 +582,7 @@ mod tests {
         let a = Scene::single(Packet::fixed()).bodies()[0].clone();
         let mut b = a.clone();
         b.instance = InstanceId(1);
-        Arc::make_mut(&mut b.mesh).edges = vec![[[0.; 3], [1.; 3]]; 13];
+        Arc::make_mut(&mut b.mesh).edges = vec![[[0.; 3], [1.; 3]]; 19];
         let mut copy = a.clone();
         copy.instance = InstanceId(2);
         copy.mesh = Arc::new(Packet::fixed());
@@ -578,9 +609,9 @@ mod tests {
                 },
             ]
         );
-        // A's largest stream is 288 bytes; only B's final lines exceed it.
+        // A's two instances take 432 bytes; only B's final lines exceed it.
         let mut stats = Counters::default();
-        let failed = prepare::<()>(&[], &groups, false, 288, &mut stats, |_, _| {
+        let failed = prepare::<()>(&[], &groups, false, 432, &mut stats, |_, _| {
             panic!("queue write before preflight completed")
         });
         assert!(failed.is_err_and(|e| e.starts_with("lines:")));

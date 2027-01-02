@@ -113,7 +113,9 @@ export async function qualify(page,mode,errors,root){
       },{hz,count:full?(hz===120?900:500):30});
       await record('wheel',data.events.length,data);
       assert.equal(data.uploadDelta,0);
-      assert(data.times[0].length>5 && data.times.slice(1).every(t=>!t.length));
+      const draws=data.times.map(t=>t.length);
+      assert.deepEqual(draws.slice(1),[0,0],'secondary views redrew during wheel zoom');
+      assert(draws[0]>5,`only ${draws[0]} active view submissions for ${data.events.length} wheel events at ${hz} Hz`);
     }
   }
   if(mode==='hour'){

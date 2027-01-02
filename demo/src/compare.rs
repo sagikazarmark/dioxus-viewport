@@ -44,9 +44,13 @@ pub fn Compare() -> Element {
     let readings = [(); 2].map(|_| use_signal(String::new));
     let submissions = [(); 2].map(|_| use_signal(|| 0u64));
     let mut edges = use_signal(|| true);
-    let base = Appearance {
+    let defaults = Appearance {
         views: 2,
         ..Default::default()
+    };
+    let base = Appearance {
+        msaa: false,
+        ..defaults
     };
     let studio = Appearance {
         lights: Some([0.35, 0.55, 0.22, 0.19]),
@@ -58,7 +62,11 @@ pub fn Compare() -> Element {
             directional: true,
             ..studio
         },
-        "AA only" => Appearance { msaa: true, ..base },
+        "AA only" => defaults,
+        "Wide edges" => Appearance {
+            edge_width: 2.,
+            ..base
+        },
         "Scale only" => Appearance {
             scale: 1.25,
             ..base
@@ -76,7 +84,7 @@ pub fn Compare() -> Element {
     };
     rsx! {
         nav{aria_label:"Appearance settings",
-            for name in ["Fast","Light only","Key shadows","AA only","Scale only","High","Legacy"]{
+            for name in ["Fast","Light only","Key shadows","AA only","Wide edges","Scale only","High","Legacy"]{
                 button{aria_pressed:preset()==name,onclick:move |_|preset.set(name),"{name}"}
             }
             button{onclick:move |_|edges.toggle(),"Toggle edges"}
