@@ -106,12 +106,19 @@ keyboard or numeric controls as well.
 
 ## Display and diagnostics
 
-On the wgpu path, `Appearance` controls the backing scale, lighting, and
-antialiasing. Set `views` to the number of canvases sharing `budget_mib`.
-`scale` multiplies the device pixel ratio (0.5–1.5). `msaa: true` requests
-four samples. Directional shadows require fragment lighting and an unclipped
-model and use 4 MiB per active view. The experimental three-d backend uses
-its own shaders and sample behavior.
+On the wgpu path, `Appearance` defaults to `msaa: true` to smooth silhouettes
+and feature edges. This requests four samples per pixel and falls back to one
+if unsupported. Compare **AA only** with **Classic** in the [lighting and
+antialiasing demo](https://dioxus-viewport-demo.dioxus.cc/appearance).
+
+`scale` multiplies the device pixel ratio (0.5–1.5, default 1.0). Set `views`
+to the number of canvases sharing `budget_mib`. If a large or high-DPI view
+looks soft, compare `frame.pixels` with `frame.targets.requested` and check
+`frame.targets.limit` in `onframe`. If the memory budget limits resolution,
+`msaa: false` reduces target memory from 36 to 8 bytes per pixel.
+
+Directional shadows require fragment lighting and an unclipped model and
+use 4 MiB per active view. The experimental three-d backend uses one sample.
 
 `clip_z` discards fragments above a world height, hides annotations and
 context, and disables picking. `inspection_only` disables picking independently.

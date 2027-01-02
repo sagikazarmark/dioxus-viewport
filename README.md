@@ -200,8 +200,14 @@ adapter or device. After connection, missing device-loss or error monitoring
 causes initialization to fail. Use a [WebGL2-only build](crates/dioxus-viewport/README.md#platform-support)
 for those browsers.
 
-On the wgpu path, `Appearance` controls lighting, resolution, multisampling,
-and shadows. Set `views` to the number of canvases sharing `budget_mib`.
+The wgpu viewport requests 4× multisample antialiasing (MSAA) by default
+to smooth silhouettes and thin feature edges. The same view is shown below
+with MSAA off (left) and on (right), with a 3× detail underneath.
+
+![Diagonal edges on a block, single-sampled and with 4× MSAA](docs/images/antialiasing.png)
+
+Set `Appearance.msaa` to `false` to save GPU memory. Set `views` to the
+number of canvases sharing `budget_mib`.
 `onframe` reports CPU submission time, backing dimensions, and actual sample
 count. It does not measure when the browser presents the frame.
 

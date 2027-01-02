@@ -261,13 +261,15 @@ impl Web {
         }
         device.push_error_scope(ErrorFilter::OutOfMemory);
         device.push_error_scope(ErrorFilter::Validation);
-        let pipe = Pipeline::new(&device, config.format);
         let flags = |format| adapter.get_texture_format_features(format).flags;
         let supports_msaa = flags(config.format).contains(
             TextureFormatFeatureFlags::MULTISAMPLE_X4
                 | TextureFormatFeatureFlags::MULTISAMPLE_RESOLVE,
         ) && flags(super::DEPTH)
             .contains(TextureFormatFeatureFlags::MULTISAMPLE_X4);
+        // Avoid rebuilding all pipelines on the first default frame.
+        let samples = super::Appearance::default().sample_count(supports_msaa);
+        let pipe = Pipeline::with_samples(&device, config.format, samples);
         surface.configure(&device, &config);
         let (context, name, adapter) = match info.backend {
             Backend::Gl => {

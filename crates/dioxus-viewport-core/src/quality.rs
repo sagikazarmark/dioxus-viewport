@@ -2,6 +2,8 @@
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Appearance {
     pub scale: f64,
+    /// Request 4× multisampling for silhouettes and feature edges (on by default).
+    /// Set to false to reduce render target memory and bandwidth.
     pub msaa: bool,
     pub views: u32,
     pub budget_mib: u32,
@@ -18,7 +20,7 @@ impl Default for Appearance {
     fn default() -> Self {
         Self {
             scale: 1.,
-            msaa: false,
+            msaa: true,
             views: 1,
             budget_mib: 320,
             lights: None,
@@ -66,6 +68,11 @@ impl Appearance {
         self.directional && self.lights.is_some() && self.clip_z.is_none()
     }
 
+    /// Sample count for a renderer with or without 4× color resolve and depth support.
+    pub fn sample_count(self, resolve: bool) -> u32 {
+        if self.msaa && resolve { 4 } else { 1 }
+    }
+
     /// RGBA8 surface + depth, or 4× colour/depth and a resolved surface.
     /// Reserve two complete generations during resize. No postprocess buffers.
     pub fn targets(self, css: [f64; 2], dpr: f64, max_side: u32, resolve: bool) -> Targets {
@@ -95,7 +102,7 @@ impl Appearance {
         if self.casts() && max_side < 1024 {
             return unavailable("disable directional shadows: depth map exceeds device limit");
         }
-        let samples = if self.msaa && resolve { 4 } else { 1 };
+        let samples = self.sample_count(resolve);
         let bpp = if samples == 4 { 36 } else { 8 };
         let share = u64::from(self.budget_mib.clamp(128, 512)) * 1024 * 1024
             / u64::from(self.views.max(1))
@@ -172,8 +179,13 @@ mod tests {
     fn retina() {
         let mut a = Appearance::default();
         let view = |a: Appearance, resolve| a.targets([1200., 800.], 2., 8192, resolve);
-        assert_eq!(view(a, true).pixels, [2400, 1600]);
-        a.msaa = true;
+        let default = view(a, true);
+        assert_eq!(default.pixels, [2400, 1600]);
+        assert_eq!(default.samples, 4);
+        let off = view(Appearance { msaa: false, ..a }, true);
+        assert_eq!(off.samples, 1);
+        assert_eq!(off.pixels, default.pixels);
+        assert!(off.bytes < default.bytes);
         a.scale = 1.25;
         let t = view(a, true);
         assert_eq!(t.requested, [3000, 2000]);
