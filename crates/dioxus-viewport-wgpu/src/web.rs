@@ -249,11 +249,20 @@ impl Web {
             queue,
         } = gpu;
         let info = adapter.get_info();
-        let config = surface
+        let mut config = surface
             .get_default_config(&adapter, 1, 1)
             .ok_or("no canvas format")?;
         let fault = Fault::default();
         if info.backend == Backend::Gl {
+            // Use the shader's WebGPU color encoding so WebGL2 can resolve
+            // MSAA in RGBA8 and present without wgpu's fullscreen sRGB pass.
+            if surface
+                .get_capabilities(&adapter)
+                .formats
+                .contains(&TextureFormat::Rgba8Unorm)
+            {
+                config.format = TextureFormat::Rgba8Unorm;
+            }
             let fault = fault.clone();
             device.on_uncaptured_error(Box::new(move |e| {
                 let _ = fault.set(format!("GPU: {e}"));
