@@ -92,13 +92,23 @@ fn output_color(rgb: vec3f) -> vec4f {
     let c = clamp(rgb,vec3f(0.),vec3f(1.));
     return vec4f(select(12.92*c,1.055*pow(c,vec3f(1./2.4))-0.055,c>vec3f(0.0031308)),1.);
 }
+const ink = vec3f(0.02,0.04,0.06);
+fn stroke_distance(local: vec3f) -> f32 {
+    let beyond = local.x - clamp(local.x,0.,local.z);
+    return length(vec2f(beyond,local.y));
+}
+@fragment fn opaque_stroke(v: Edge) -> @location(0) vec4f {
+    // Exclude the AA fringe. Break exact ties on one side so a stroke
+    // between pixel centers stays one pixel wide instead of two.
+    let d = stroke_distance(v.local);
+    if (d > view.stroke.z || (d == view.stroke.z && v.local.y > 0.)) { discard; }
+    return output_color(ink);
+}
 @fragment fn stroke(v: Edge) -> @location(0) vec4f {
-    let beyond = v.local.x - clamp(v.local.x,0.,v.local.z);
-    let distance = length(vec2f(beyond,v.local.y));
     // Integrate a one-pixel filter across the stroke, including hairlines.
     let radius = view.stroke.z;
-    let coverage = clamp(radius + 0.5 - distance,0.,min(1.,2.*radius));
-    return vec4f(output_color(vec3f(0.02,0.04,0.06)).rgb,coverage);
+    let coverage = clamp(radius + 0.5 - stroke_distance(v.local),0.,min(1.,2.*radius));
+    return vec4f(output_color(ink).rgb,coverage);
 }
 fn shade(v: Vertex, visibility: f32) -> vec4f {
     if (view.flags.w != 0u && v.world.z > view.plane.y) { discard; }
