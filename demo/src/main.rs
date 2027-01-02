@@ -17,6 +17,9 @@ fn main() {
 }
 
 #[cfg(target_arch = "wasm32")]
+const TITLE: &str = "Dioxus Viewport · Mesh explorer";
+
+#[cfg(target_arch = "wasm32")]
 fn main() {
     #[cfg(feature = "gallery")]
     use app::app;
@@ -25,6 +28,7 @@ fn main() {
         use crate::examples::viewer::Viewer;
         use dioxus::prelude::*;
         rsx! {
+            document::Title { "{TITLE}" }
             style { {include_str!("style.css")} }
             main { Viewer { expanded: false } }
         }

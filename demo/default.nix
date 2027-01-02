@@ -11,7 +11,6 @@ let
         ../crates
         ./Cargo.lock
         ./Cargo.toml
-        ./Dioxus.toml
         ./README.md
         ./_headers
         ./index.html
