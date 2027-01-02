@@ -88,7 +88,7 @@ pub fn AppearanceLab() -> Element {
             intro: "Compare Classic with a different light, resolution or sample count. Both views follow the same camera. The readouts show target memory and CPU submission time." }
         ExampleSection {
             title: "Compare presets",
-            intro: rsx! { "Try AA only to see how multisampling changes the thin diagonal strip." },
+            intro: rsx! { "Try AA only to see how multisampling changes the thin diagonal strip, or Wide edges to compare 1 and 2 CSS pixel strokes." },
             demo: rsx! { div { class: "explorer", compare::Compare {} } },
             code: rsx! { Code { src: code!("src/compare.rs"), theme: snippet_theme() } },
         }

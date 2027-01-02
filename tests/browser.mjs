@@ -586,7 +586,7 @@ try {
       const counter=page.locator('section small').last();
       for (const [name,scale,samples,shadow] of [
         ['Legacy',1,1],['Light only',1,1],['Key shadows',1,1,true],
-        ['Scale only',1.25,1],['AA only',1,4],['Fast',.65,1],['High',1.25,4]
+        ['Scale only',1.25,1],['AA only',1,4],['Wide edges',1,1],['Fast',.65,1],['High',1.25,4]
       ]) {
         const before=Number(await counter.getAttribute('data-submissions'));
         assert(before>0);

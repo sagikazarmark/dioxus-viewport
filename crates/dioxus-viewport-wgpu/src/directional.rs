@@ -43,11 +43,7 @@ impl Map {
                 step_mode: VertexStepMode::Vertex,
                 attributes: &vertex_attr_array![0=>Float32x3],
             },
-            VertexBufferLayout {
-                array_stride: size_of::<InstanceData>() as u64,
-                step_mode: VertexStepMode::Instance,
-                attributes: &vertex_attr_array![3=>Float32x3,4=>Float32x3,5=>Uint32x3,6=>Float32x3,7=>Float32x3,8=>Float32x3],
-            },
+            InstanceData::LAYOUT,
             VertexBufferLayout {
                 array_stride: 12,
                 step_mode: VertexStepMode::Vertex,

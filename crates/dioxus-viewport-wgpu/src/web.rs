@@ -362,6 +362,8 @@ impl Web {
             self.pipe = next;
         }
         self.pipe.appearance = settings;
+        // Include supersampling and any device or budget limits, not just DPR.
+        self.pipe.pixels_per_css = (f64::from(targets.pixels[1]) / css[1].max(1.)) as f32;
         targets
     }
 

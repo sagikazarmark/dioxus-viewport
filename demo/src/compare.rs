@@ -63,6 +63,10 @@ pub fn Compare() -> Element {
             ..studio
         },
         "AA only" => defaults,
+        "Wide edges" => Appearance {
+            edge_width: 2.,
+            ..base
+        },
         "Scale only" => Appearance {
             scale: 1.25,
             ..base
@@ -80,7 +84,7 @@ pub fn Compare() -> Element {
     };
     rsx! {
         nav{aria_label:"Appearance settings",
-            for name in ["Fast","Light only","Key shadows","AA only","Scale only","High","Legacy"]{
+            for name in ["Fast","Light only","Key shadows","AA only","Wide edges","Scale only","High","Legacy"]{
                 button{aria_pressed:preset()==name,onclick:move |_|preset.set(name),"{name}"}
             }
             button{onclick:move |_|edges.toggle(),"Toggle edges"}

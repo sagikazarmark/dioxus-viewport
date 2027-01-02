@@ -25,11 +25,15 @@ fn pixels() {
     let scene = Scene::single(Packet::fixed());
     let camera = Pose::default().view(&scene, 1., Projection::Orthographic);
     let h = scene.pick(&camera, 0.5, 0.5).unwrap();
+    let instance_bytes = size_of::<InstanceData>() as u64;
     assert_eq!(
         pipe.upload_scene(&device, &queue, &scene).unwrap(),
-        24 * 28 + 12 * 12 + 12 * 24 + 72
+        24 * 28 + 12 * 12 + 12 * 24 + instance_bytes
     );
-    assert_eq!(pipe.upload_scene(&device, &queue, &scene).unwrap(), 72);
+    assert_eq!(
+        pipe.upload_scene(&device, &queue, &scene).unwrap(),
+        instance_bytes
+    );
     let size = Extent3d {
         width: 256,
         height: 256,
@@ -90,7 +94,9 @@ fn pixels() {
             .iter()
             .filter(|p| p[0] > 250 && p[1].abs_diff(202) < 3 && p[2].abs_diff(105) < 3)
             .count();
-        let dark = rgba.iter().filter(|p| p[0] < 50 && p[1] < 60).count();
+        // Count strongly covered stroke pixels, including partially blended
+        // ones. The clear color is (66, 85, 105).
+        let dark = rgba.iter().filter(|p| p[0] < 60 && p[1] < 75).count();
         (orange, dark)
     };
     let mut single = |hit, part, edges| counts(&render(&mut pipe, &camera, hit, part, edges));
@@ -119,7 +125,10 @@ fn pixels() {
     front.instance = InstanceId(u32::MAX);
     let pair = Scene::new(vec![front, scene.bodies()[0].clone()]).unwrap();
     let top = Pose::oriented(Orientation::Top).view(&pair, 1., Projection::Orthographic);
-    assert_eq!(pipe.upload_scene(&device, &queue, &pair).unwrap(), 144);
+    assert_eq!(
+        pipe.upload_scene(&device, &queue, &pair).unwrap(),
+        2 * instance_bytes
+    );
     assert_eq!(pipe.metrics().entries, 1);
     let rear = counts(&render(&mut pipe, &top, Some(h), true, false));
     let near = counts(&render(
@@ -144,7 +153,7 @@ fn pixels() {
     assert_eq!(
         stats.total.instances,
         Writes {
-            bytes: 288,
+            bytes: 4 * instance_bytes,
             uploads: 3,
             allocations: 2
         }
@@ -170,7 +179,15 @@ fn pixels() {
     std::sync::Arc::make_mut(&mut moved.mesh).revision = 2;
     let rotated = Scene::decode(&Scene::new(vec![moved.clone()]).unwrap().encode()).unwrap();
     let mut baked = (*moved.mesh).clone();
-    for [x, y, _] in baked.positions.iter_mut().chain(&mut baked.normals) {
+    // Keep the same draw order at blended joints. Regenerating edges after
+    // rotation would sort them differently and change rounding by one level.
+    baked.edges = baked.feature_edges();
+    for [x, y, _] in baked
+        .positions
+        .iter_mut()
+        .chain(&mut baked.normals)
+        .chain(baked.edges.as_flattened_mut())
+    {
         (*x, *y) = (-*y, *x);
     }
     baked.bounds = [[-60., 0., 0.], [0., 90., 38.]];
@@ -181,7 +198,10 @@ fn pixels() {
     let selected = rotated.pick(&cam, 0.5, 0.5).unwrap();
     assert_eq!(rotated.bounds(), reference.bounds());
     assert_eq!(selected.revision, 2);
-    assert_eq!(pipe.upload_scene(&device, &queue, &rotated).unwrap(), 72);
+    assert_eq!(
+        pipe.upload_scene(&device, &queue, &rotated).unwrap(),
+        instance_bytes
+    );
     let cached = render(&mut pipe, &cam, Some(selected), false, true);
     assert_eq!(pipe.metrics().frame.hits, 1);
     assert_eq!(pipe.metrics().frame.geometry, Writes::default());
@@ -190,7 +210,10 @@ fn pixels() {
     assert_eq!(counts(&stale).0, 0);
     pipe.set_uncached(true);
     for scene in [&rotated, &reference] {
-        assert_eq!(pipe.upload_scene(&device, &queue, scene).unwrap(), 1176);
+        assert_eq!(
+            pipe.upload_scene(&device, &queue, scene).unwrap(),
+            1104 + instance_bytes
+        );
         assert_eq!(render(&mut pipe, &cam, Some(selected), false, true), cached);
         assert_eq!(pipe.metrics().frame.misses, 1);
         assert_eq!(pipe.metrics().frame.instances.allocations, 0);
@@ -223,6 +246,40 @@ fn pixels() {
     assert_eq!(&pixels[i + 1..i + 3], &[0, 0]);
     assert!(pixels[i] > 100);
     assert_eq!(pipe.metrics().frame.instances.uploads, 2);
+
+    // A stroke halfway between pixel centers should cover both rows, even
+    // without MSAA. Integrate across the face, including a hidden segment.
+    let mut plate = Packet::indexed(
+        vec![[-1., -1., 0.], [1., -1., 0.], [1., 1., 0.], [-1., 1., 0.]],
+        vec![[0, 1, 2], [0, 2, 3]],
+        vec![[0., 0., 1.]; 4],
+    )
+    .unwrap();
+    plate.edges = vec![
+        [[-0.5, 0., 0.], [0.5, 0., 0.]],
+        [[-0.5, 0.2, -0.1], [0.5, 0.2, -0.1]],
+    ];
+    let plate = Scene::single(plate);
+    let top = Pose::oriented(Orientation::Top).view(&plate, 1., Projection::Orthographic);
+    pipe.upload_scene(&device, &queue, &plate).unwrap();
+    let green = |frame: &[u8], y: usize| f32::from(frame[(y * 256 + 128) * 4 + 1]);
+    let face = green(&render(&mut pipe, &top, None, false, false), 128);
+    for (scale, width) in [(1., 1.), (2., 1.), (2., 1.5)] {
+        pipe.pixels_per_css = scale;
+        pipe.appearance.edge_width = width;
+        let frame = render(&mut pipe, &top, None, false, true);
+        // The stroke's green channel is 0.04 linear, or 56 after sRGB encoding.
+        let coverage = |y| (face - green(&frame, y)) / (face - 56.);
+        let total: f32 = (90..166).map(coverage).sum();
+        assert!((total - scale * width).abs() < 0.05, "coverage {total}");
+        assert!((coverage(127) - coverage(128)).abs() < 0.02);
+        assert_eq!(pipe.metrics().frame.geometry, Writes::default());
+    }
+    pipe.appearance.clip_z = Some(-0.2);
+    assert_eq!(
+        render(&mut pipe, &top, None, false, true),
+        render(&mut pipe, &top, None, false, false)
+    );
 }
 
 #[test]

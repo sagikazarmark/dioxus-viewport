@@ -106,16 +106,19 @@ keyboard or numeric controls as well.
 
 ## Display and diagnostics
 
-On the wgpu path, `Appearance` defaults to `msaa: true` to smooth silhouettes
-and feature edges. This requests four samples per pixel and falls back to one
-if unsupported. Compare **AA only** with **Classic** in the [lighting and
+With `show_edges: true`, wgpu draws antialiased feature edges in screen space.
+Set `Appearance.edge_width` in CSS pixels (0.25–8, default 1). The stroke
+scales with the actual backing resolution, so a one-pixel stroke covers two
+device pixels on a 2× display. Try **Wide edges** in the [lighting and
 antialiasing demo](https://dioxus-viewport-demo.dioxus.cc/appearance).
 
 `scale` multiplies the device pixel ratio (0.5–1.5, default 1.0). Set `views`
-to the number of canvases sharing `budget_mib`. If a large or high-DPI view
-looks soft, compare `frame.pixels` with `frame.targets.requested` and check
-`frame.targets.limit` in `onframe`. If the memory budget limits resolution,
-`msaa: false` reduces target memory from 36 to 8 bytes per pixel.
+to the number of canvases sharing `budget_mib`. By default `msaa: true`
+requests four samples for mesh silhouettes. If unsupported or too expensive
+at native resolution, the viewport uses one sample (8 instead of 36 bytes
+per pixel). Feature edges still receive antialiasing. Check `frame.samples`,
+`frame.pixels`, `frame.targets.requested` and `frame.targets.limit` in
+`onframe` to see the actual settings.
 
 Directional shadows require fragment lighting and an unclipped model and
 use 4 MiB per active view. The experimental three-d backend uses one sample.

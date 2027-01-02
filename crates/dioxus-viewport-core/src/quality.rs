@@ -2,9 +2,11 @@
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Appearance {
     pub scale: f64,
-    /// Request 4× multisampling for silhouettes and feature edges (on by default).
+    /// Request 4× multisampling when it fits at native resolution (on by default).
     /// Set to false to reduce render target memory and bandwidth.
     pub msaa: bool,
+    /// Width of visible wgpu feature edges in CSS pixels (0.25–8).
+    pub edge_width: f32,
     pub views: u32,
     pub budget_mib: u32,
     /// Ambient, key, fill and rim weights. None preserves Classic.
@@ -21,6 +23,7 @@ impl Default for Appearance {
         Self {
             scale: 1.,
             msaa: true,
+            edge_width: 1.,
             views: 1,
             budget_mib: 320,
             lights: None,
@@ -51,6 +54,7 @@ impl Appearance {
         }
         if !(128..=512).contains(&self.budget_mib)
             || !(0.5..=1.5).contains(&self.scale)
+            || !(0.25..=8.).contains(&self.edge_width)
             || self.clip_z.is_some_and(|z| !z.is_finite())
             || !self
                 .lights
@@ -59,7 +63,7 @@ impl Appearance {
                 .chain([self.specular])
                 .all(|x| (0.0..=1.).contains(&x))
         {
-            return Err("invalid scale, target budget, clip height or light weights");
+            return Err("invalid scale, edge width, target budget, clip height or light weights");
         }
         Ok(())
     }
@@ -68,7 +72,7 @@ impl Appearance {
         self.directional && self.lights.is_some() && self.clip_z.is_none()
     }
 
-    /// Sample count for a renderer with or without 4× color resolve and depth support.
+    /// Preferred sample count before applying the per-view memory budget.
     pub fn sample_count(self, resolve: bool) -> u32 {
         if self.msaa && resolve { 4 } else { 1 }
     }
@@ -102,24 +106,31 @@ impl Appearance {
         if self.casts() && max_side < 1024 {
             return unavailable("disable directional shadows: depth map exceeds device limit");
         }
-        let samples = self.sample_count(resolve);
-        let bpp = if samples == 4 { 36 } else { 8 };
         let share = u64::from(self.budget_mib.clamp(128, 512)) * 1024 * 1024
             / u64::from(self.views.max(1))
             / 2;
         let cap = if self.msaa { 6_000_000 } else { 4_000_000 };
         let map = if self.casts() { 1024 * 1024 * 4 } else { 0 };
-        let budget = share.saturating_sub(map) / bpp;
-        let pixels = budget.min(cap);
         let requested = css.map(|n| (n * dpr * self.scale).round().max(1.) as u32);
+        let [w, h] = requested.map(f64::from);
+        let side = f64::from(max_side.min(4096)) / w.max(h);
+        // Prioritize native pixels over MSAA, then spend any spare capacity on
+        // supersampling. Dropping MSAA cannot lift the side or area ceilings.
+        let native_scale = side.min(1. / self.scale.max(1.));
+        let native = (w * h * native_scale.powi(2)).min(cap as f64);
+        let available = share.saturating_sub(map);
+        let preferred = self.sample_count(resolve);
+        let drop_msaa = preferred == 4 && native > (available / 36) as f64;
+        let samples = if drop_msaa { 1 } else { preferred };
+        let bpp = if samples == 4 { 36 } else { 8 };
+        let budget = available / bpp;
+        let pixels = budget.min(cap);
         if pixels == 0 {
             return Targets {
                 requested,
                 ..unavailable("target budget exhausted: reduce views or disable shadows")
             };
         }
-        let [w, h] = requested.map(f64::from);
-        let side = f64::from(max_side.min(4096)) / w.max(h);
         let area = (pixels as f64 / (w * h)).sqrt();
         let scale = 1_f64.min(side).min(area);
         // Quantising a very thin dimension to one pixel must still fit the share.
@@ -131,6 +142,8 @@ impl Appearance {
             bytes: actual.into_iter().map(u64::from).product::<u64>() * bpp + map,
             limit: if self.msaa && !resolve {
                 "4x colour/depth resolve unsupported"
+            } else if drop_msaa {
+                "target budget: disabled 4x MSAA to prioritize resolution"
             } else if scale == 1. {
                 "as requested"
             } else if side <= area {
@@ -156,6 +169,14 @@ mod tests {
             assert_eq!(a.targets([bad, 1.], 1., 4096, true).bytes, 0);
             assert_eq!(a.targets([1.; 2], bad, 4096, true).bytes, 0);
             assert!(Appearance { scale: bad, ..a }.validate(1).is_err());
+            assert!(
+                Appearance {
+                    edge_width: bad as f32,
+                    ..a
+                }
+                .validate(1)
+                .is_err()
+            );
         }
         assert!(
             Appearance {
@@ -186,6 +207,11 @@ mod tests {
         assert_eq!(off.samples, 1);
         assert_eq!(off.pixels, default.pixels);
         assert!(off.bytes < default.bytes);
+        let linked = view(Appearance { views: 3, ..a }, true);
+        assert_eq!(linked.pixels, linked.requested);
+        assert_eq!(linked.samples, 1);
+        assert!(!linked.unsupported);
+        assert!(linked.limit.contains("budget"));
         a.scale = 1.25;
         let t = view(a, true);
         assert_eq!(t.requested, [3000, 2000]);
@@ -203,7 +229,11 @@ mod tests {
                     let t = a.targets([1200., 800.], dpr, 3000, true);
                     assert!(t.bytes * 2 * u64::from(n) <= u64::from(budget) << 20);
                     assert!(t.pixels[0] <= 3000);
-                    assert_eq!(t.samples, 4);
+                    if t.samples == 1 {
+                        assert!(t.limit.contains("budget"));
+                    } else {
+                        assert_eq!(t.samples, 4);
+                    }
                 }
             }
         }

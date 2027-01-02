@@ -8,6 +8,7 @@ struct View {
     key: vec4f,
     fill: vec4f,
     toward_eye: vec4f,
+    stroke: vec4f, // backing width, height, radius in backing pixels, depth bias
 }
 @group(0) @binding(0) var<uniform> view: View;
 struct Vertex {
@@ -37,18 +38,64 @@ struct Vertex {
     let ground = world - (world.z-view.plane.x)*vec3f(-0.5,-0.625,1.);
     return Vertex(view.transform * vec4f(ground,1.),vec3f(0.024,0.041,0.067),ground,vec3f(0.),0u);
 }
-@vertex fn line(@location(0) position: vec3f, @location(3) translation: vec3f,
-    @location(6) x: vec3f, @location(7) y: vec3f, @location(8) z: vec3f) -> Vertex {
-    let world = mat3x3f(x, y, z) * position + translation;
-    // Keep polygon visibility unbiased. Pull only the cosmetic edge forward.
-    var clip = view.transform * vec4f(world, 1.);
-    clip.z -= 0.000002 * clip.w;
-    return Vertex(clip, vec3f(0.02, 0.04, 0.06),world,vec3f(0.),0u);
+struct Edge {
+    @builtin(position) clip: vec4f,
+    @location(0) local: vec3f, // along, across, projected segment length
+}
+@vertex fn line(@builtin(vertex_index) corner: u32,
+    @location(0) start: vec3f, @location(1) end: vec3f, @location(3) translation: vec3f,
+    @location(6) x: vec3f, @location(7) y: vec3f, @location(8) z: vec3f) -> Edge {
+    let rotation = mat3x3f(x, y, z);
+    var a = rotation * start + translation;
+    var b = rotation * end + translation;
+    let hidden = Edge(vec4f(0.,0.,-1.,1.), vec3f(0.));
+    if (view.flags.w != 0u) {
+        let height = view.plane.y;
+        if (min(a.z,b.z) > height) { return hidden; }
+        if (a.z > height) { a = mix(a,b,(height-a.z)/(b.z-a.z)); }
+        if (b.z > height) { b = mix(b,a,(height-b.z)/(a.z-b.z)); }
+    }
+
+    // Clip before dividing by w. Interpolate the expanded strip in screen
+    // space (w = 1), including on WebGL2 without noperspective varyings.
+    var p = view.transform * vec4f(a,1.);
+    var q = view.transform * vec4f(b,1.);
+    if (max(p.z,q.z) < 0.) { return hidden; }
+    if (p.z < 0.) { p = mix(p,q,p.z/(p.z-q.z)); }
+    if (q.z < 0.) { q = mix(q,p,q.z/(q.z-p.z)); }
+    let first = p.xyz / p.w;
+    let last = q.xyz / q.w;
+    let half_size = view.stroke.xy * 0.5;
+    let delta = (last.xy - first.xy) * half_size;
+    let len = length(delta);
+    if (len < 0.001) { return hidden; }
+    let tangent = delta / len;
+    let normal = vec2f(-tangent.y,tangent.x);
+    let pad = view.stroke.z + 1.;
+    let at_end = corner >= 2u;
+    // Bound the depth extrapolation of caps on nearly end-on segments.
+    let slope = (last.z-first.z)/len;
+    let cap = min(pad,4.*view.stroke.w/max(abs(slope),1e-9));
+    let along = select(-cap,cap,at_end);
+    let across = select(-pad,pad,(corner & 1u) != 0u);
+    let base = select(first,last,at_end);
+    let xy = base.xy + (tangent*along + normal*across)/half_size;
+    // Extending the strip for round caps must not shift depth along the edge.
+    let depth = base.z + along * slope - view.stroke.w;
+    return Edge(vec4f(xy,depth,1.),vec3f(select(0.,len,at_end)+along,across,len));
 }
 fn output_color(rgb: vec3f) -> vec4f {
     if (view.eye.w == 0.) { return vec4f(rgb,1.); }
     let c = clamp(rgb,vec3f(0.),vec3f(1.));
     return vec4f(select(12.92*c,1.055*pow(c,vec3f(1./2.4))-0.055,c>vec3f(0.0031308)),1.);
+}
+@fragment fn stroke(v: Edge) -> @location(0) vec4f {
+    let beyond = v.local.x - clamp(v.local.x,0.,v.local.z);
+    let distance = length(vec2f(beyond,v.local.y));
+    // Integrate a one-pixel filter across the stroke, including hairlines.
+    let radius = view.stroke.z;
+    let coverage = clamp(radius + 0.5 - distance,0.,min(1.,2.*radius));
+    return vec4f(output_color(vec3f(0.02,0.04,0.06)).rgb,coverage);
 }
 fn shade(v: Vertex, visibility: f32) -> vec4f {
     if (view.flags.w != 0u && v.world.z > view.plane.y) { discard; }
