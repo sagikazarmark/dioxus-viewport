@@ -13,7 +13,6 @@ publish = false
 default = ["gallery"]
 gallery = [
     "dep:dioxus-code",
-    "dep:web-sys",
     "dioxus-viewport/three-d",
     "dioxus/asset",
     "dioxus/router",
@@ -32,7 +31,7 @@ glam = "0.30"
 dioxus = { version = "=0.7.10", default-features = false, features = ["document", "minimal", "web"] }
 dioxus-code = { version = "0.1.2", optional = true }
 # Dioxus 0.7.10's browser history calls window.location().
-web-sys = { version = "0.3", features = ["Location"], optional = true }
+web-sys = { version = "0.3", features = ["Location"] }
 
 [profile.release]
 opt-level = "s"
