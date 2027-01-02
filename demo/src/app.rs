@@ -2,7 +2,6 @@
 // Dioxus 0.7 generates a final miss after the exhaustive catch-all route.
 #![allow(unreachable_code)]
 
-use crate::TITLE;
 use crate::components::*;
 use crate::pages::*;
 use dioxus::prelude::*;
@@ -33,7 +32,6 @@ pub enum Route {
 
 pub(super) fn app() -> Element {
     rsx! {
-        document::Title { "{TITLE}" }
         document::Stylesheet { href: CSS }
         Router::<Route> {}
     }
