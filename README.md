@@ -216,6 +216,40 @@ of canvases sharing `budget_mib`.
 `onframe` reports CPU submission time, backing dimensions, and actual sample
 count. It does not measure when the browser presents the frame.
 
+## Testing the core
+
+Run these commands from the workspace root in the development shell:
+
+```bash
+just test                         # Includes native property tests
+just bench                        # Criterion CPU benchmarks
+just bench reposition --quick     # Short, filtered run
+just fuzz stl -runs=100000         # Bounded binary STL fuzzing
+```
+
+On pull requests and pushes to `main`, [core CI](.github/workflows/core-checks.yaml)
+runs `just bench --test` and `just fuzz stl -runs=10000`. At 03:17 UTC daily
+and on manual dispatch, it measures the full benchmark suite and fuzzes for
+10 minutes. GitHub Actions retains Criterion measurements and any failing
+fuzz inputs for 30 days. Timing changes do not gate merges.
+
+The [property tests](crates/dioxus-viewport-core/tests/properties.rs) compare
+accelerated picking after repositioning with an exhaustive search in a rebuilt
+scene. They also check hit reprojection, mesh validation, wire round trips and
+render target budgets. Set `PROPTEST_CASES` to increase the number of cases.
+
+The [benchmarks](crates/dioxus-viewport-core/benches/viewport.rs) measure scene
+construction, picking, translation versus rotation, edge extraction, STL import
+and packet codecs. To compare revisions on the same machine, run
+`just bench --save-baseline before` and then `just bench --baseline before`.
+
+`just fuzz stl` runs until interrupted or a failure occurs. It starts with
+[valid files](fuzz/corpus/stl) with and without supplied normals and checks
+that accepted meshes preserve the input vertices. Replay a failing input with
+`cargo fuzz run --sanitizer none stl fuzz/artifacts/stl/<filename>`.
+The recipe uses coverage instrumentation on stable Rust. With nightly Rust
+and `cargo-fuzz`, use `cargo +nightly fuzz run stl` for AddressSanitizer.
+
 ## Acknowledgements
 
 The [gallery](demo/README.md) adapts its layout from

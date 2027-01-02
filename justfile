@@ -9,7 +9,7 @@ mod demo
 ci: ci-lib demo::ci
 
 # The renderer tests use isolated viewers to exercise the library.
-ci-lib: check-workflows fmt clippy test package doc build build-wasm test-features independence audit deny test-browser browser browser-webgpu browser-three-d
+ci-lib: check-workflows fmt clippy test (bench "--test") (fuzz "stl" "-runs=10000") package doc build build-wasm test-features independence audit deny test-browser browser browser-webgpu browser-three-d
     # Reuse the isolated viewer built by `browser`.
     if [ "{{os()}}" = linux ]; then just --no-deps test-vulkan firefox-software; fi
 
@@ -18,6 +18,7 @@ alias check := ci
 # Check formatting.
 fmt:
     cargo fmt --all --check
+    cargo fmt --manifest-path fuzz/Cargo.toml --check
 
 clippy:
     cargo clippy --workspace --locked --all-targets --all-features -- -D warnings
@@ -29,6 +30,16 @@ test: test-traces
 
 test-traces:
     python3 -B tests/trace_test.py
+
+# Run native core benchmarks, optionally filtered by name.
+[positional-arguments]
+bench *args:
+    cargo bench --locked -p dioxus-viewport-core --all-features --bench viewport -- "$@"
+
+# Coverage-guided fuzzing on stable Rust. Pass libFuzzer options after the target.
+[positional-arguments]
+fuzz target="stl" *args:
+    shift && cargo fuzz run --sanitizer none {{quote(target)}} -- "$@"
 
 # Verify the publishable crates without uploading.
 package:
