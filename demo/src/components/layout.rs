@@ -4,27 +4,13 @@ use dioxus::prelude::*;
 
 use super::nav::NavLink;
 
-const THEME_INIT_SCRIPT: &str = r#"
+const SYNC_THEME_TOGGLE_SCRIPT: &str = r#"
 (() => {
-  const root = document.documentElement;
-  const storageKey = "demo-theme";
-  let theme = null;
-
-  try {
-    theme = window.localStorage.getItem(storageKey);
-  } catch {}
-
-  if (theme !== "light" && theme !== "dark") {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  root.dataset.theme = theme;
-
   const syncToggle = () => {
     const toggle = document.querySelector("[data-theme-toggle]");
     if (!toggle) return;
 
-    const dark = root.dataset.theme === "dark";
+    const dark = document.documentElement.dataset.theme === "dark";
     const label = dark ? "Switch to light theme" : "Switch to dark theme";
     toggle.setAttribute("aria-pressed", String(dark));
     toggle.setAttribute("aria-label", label);
@@ -118,7 +104,7 @@ where
 #[component]
 fn ThemeSwitcher() -> Element {
     rsx! {
-        document::Script { "{THEME_INIT_SCRIPT}" }
+        document::Script { "{SYNC_THEME_TOGGLE_SCRIPT}" }
         button {
             class: "btn btn-ghost btn-sm btn-circle",
             r#type: "button",

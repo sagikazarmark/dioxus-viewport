@@ -19,9 +19,9 @@ gallery = [
     "dioxus/router",
     "wgpu",
 ]
-three-d = ["dioxus-viewport/three-d"]
+three-d = ["web", "dioxus-viewport/three-d"]
 web = ["dioxus/web"]
-wgpu = ["dioxus-viewport/webgpu", "dioxus-viewport/webgl"]
+wgpu = ["web", "dioxus-viewport/webgpu", "dioxus-viewport/webgl"]
 
 [dependencies]
 dioxus-viewport = { path = "../crates/dioxus-viewport", default-features = false, features = ["stl"] }

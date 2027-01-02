@@ -148,7 +148,7 @@ for mode in ["triangle", "linked", "three-d"]:
         features = 'default-features = false, features = ["stl", "three-d"]' if alternative else 'features = ["stl"]'
         (client/"Cargo.toml").write_text(dependencies+
             f'dioxus-viewport = {{ version = "={version}", {features} }}\nglam = "0.30"\n'
-            + '[features]\ndefault = ["dioxus/asset"]\ngallery = []\nthree-d = []\n')
+            + '[features]\nweb = []\ngallery = []\nthree-d = []\n')
         cargo("generate-lockfile")
         (client/"src/examples").mkdir(exist_ok=True)
         for src in ("main.rs","compare.rs","style.css","ring.rs","examples.rs","examples/viewer.rs"):
