@@ -26,7 +26,7 @@ for package in data["packages"]:
     path = archive_path(package)
     root = Path(package["manifest_path"]).parent
     expected = {"Cargo.lock","Cargo.toml","Cargo.toml.orig","LICENSE-MIT","LICENSE-APACHE","README.md"}
-    for folder in ("src","tests","examples"):
+    for folder in ("src","tests","examples","benches"):
         expected.update(p.relative_to(root).as_posix() for p in (root/folder).rglob("*") if p.is_file())
     if name=="dioxus-viewport":
         expected.add("examples/triangle.rs")
@@ -38,7 +38,7 @@ for package in data["packages"]:
             assert ".." not in Path(file).parts
             assert file in {"Cargo.lock", "Cargo.toml", "Cargo.toml.orig", "LICENSE-APACHE",
                             "LICENSE-MIT", "README.md", ".cargo_vcs_info.json"} or (
-                file.startswith(("src/", "tests/", "examples/")) and file.endswith((".rs", ".wgsl", ".vert"))
+                file.startswith(("src/", "tests/", "examples/", "benches/")) and file.endswith((".rs", ".wgsl", ".vert"))
             ), file
             text = archive.extractfile(item).read().decode()
             assert file not in files

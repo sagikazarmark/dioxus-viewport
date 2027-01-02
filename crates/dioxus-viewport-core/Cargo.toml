@@ -19,8 +19,17 @@ bvh = { version = "=0.13.0", default-features = false, features = ["std"] }
 glam = "0.30"
 serde = { version = "1", features = ["derive"], optional = true }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
+
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen = { workspace = true }
+
+[[bench]]
+name = "viewport"
+harness = false
+required-features = ["stl", "wire"]
 
 [[test]]
 name = "geometry"

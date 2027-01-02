@@ -41,6 +41,7 @@ in
       lld
       cargo-audit
       cargo-deny
+      cargo-fuzz
       cargo-release
       cargo-watch
       git

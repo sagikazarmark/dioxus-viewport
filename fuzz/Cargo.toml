@@ -1,0 +1,21 @@
+[package]
+name = "dioxus-viewport-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+dioxus-viewport-core = { path = "../crates/dioxus-viewport-core", features = ["stl"] }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "stl"
+path = "fuzz_targets/stl.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
