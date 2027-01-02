@@ -42,7 +42,7 @@ Open <http://127.0.0.1:8080> to see the assembly. If the port is busy, run
 `devenv processes list` in another terminal to find the allocated port.
 
 In the devenv shell, use `just demo e2e` or `just demo screenshots` against
-that server. Run `just demo dry-run` then `just demo e2e-production` to
+that server. Run `just demo build` then `just demo e2e-production` to
 build, validate and test the release bundle in local Wrangler as CI does.
 
 ## Further reading

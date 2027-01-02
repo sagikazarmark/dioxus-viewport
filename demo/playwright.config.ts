@@ -1,5 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const browser = process.env.E2E_BROWSER ?? "chromium";
+if (browser !== "chromium" && browser !== "firefox" && browser !== "webkit") {
+  throw new Error(`Unknown E2E_BROWSER: ${browser}`);
+}
+const device = { chromium: "Desktop Chrome", firefox: "Desktop Firefox", webkit: "Desktop Safari" }[browser];
+const egl = process.env.WEBKIT_EGL_VENDOR;
+if (browser === "webkit" && egl) {
+  process.env.__EGL_VENDOR_LIBRARY_FILENAMES = egl;
+  process.env.LIBGL_ALWAYS_SOFTWARE = "1";
+}
+
 const webgpu = process.env.WEBGPU === "1";
 const baseURL = process.env.DEMO_WORKER === "1"
   ? process.env.DEMO_WORKER_URL ?? "http://127.0.0.1:8787"
@@ -20,16 +31,17 @@ export default defineConfig({
     ["html", { open: "never", outputFolder: "./build/playwright/report" }],
   ],
   use: {
-    ...devices["Desktop Chrome"],
+    ...devices[device],
+    browserName: browser,
     baseURL,
     viewport: { width: 1440, height: 940 },
-    channel: "chromium",
-    launchOptions: {
+    channel: browser === "chromium" ? "chromium" : undefined,
+    launchOptions: browser === "chromium" ? {
       args: [
         "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
         ...(webgpu ? ["--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader"] : []),
       ],
-    },
+    } : undefined,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

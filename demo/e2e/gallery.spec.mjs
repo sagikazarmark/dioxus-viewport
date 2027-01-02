@@ -88,7 +88,8 @@ test('gallery navigation, linked renderers and local STL recovery', async ({page
   },initial[0]);
   await button('Reset camera').click();
   const pixels = async (canvas, test)=>{
-    const {data,width,height} = PNG.sync.read(await canvas.screenshot());
+    // Playwright click positions are CSS pixels, even on a HiDPI display.
+    const {data,width,height} = PNG.sync.read(await canvas.screenshot({scale:'css'}));
     let count=0, point;
     for (let y=50;y<height-50;y++) for(let x=45;x<width-45;x++){
       const p=4*(y*width+x);
@@ -104,7 +105,10 @@ test('gallery navigation, linked renderers and local STL recovery', async ({page
   assert(point && (await pixels(canvases.last(),blue)).count>1000);
   await canvases.first().click({position:point});
   await page.waitForFunction(()=>document.querySelector('output').textContent.includes('Face'));
-  for (const canvas of await canvases.all()) assert((await pixels(canvas,orange)).count>50);
+  // The text updates before both renderers have presented the selected face.
+  for (const canvas of await canvases.all()) {
+    await expect.poll(async ()=>(await pixels(canvas,orange)).count).toBeGreaterThan(50);
+  }
   await follow('/triangle',1);
   await expect(page.locator('pre')).toContainText('Mesh::indexed');
   await follow('/linked',3);
