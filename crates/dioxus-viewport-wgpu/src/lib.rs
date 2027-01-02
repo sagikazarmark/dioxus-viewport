@@ -83,6 +83,7 @@ pub struct Pipeline {
 }
 
 impl Pipeline {
+    /// Targets without guaranteed blending support use opaque, hard-edged strokes.
     pub fn new(device: &Device, format: TextureFormat) -> Self {
         Self::with_samples(device, format, 1)
     }
@@ -124,6 +125,11 @@ impl Pipeline {
             bind_group_layouts: &[&bindings],
             push_constant_ranges: &[],
         });
+        let blendable = format
+            .guaranteed_format_features(device.features())
+            .flags
+            .contains(TextureFormatFeatureFlags::BLENDABLE);
+        let stroke = if blendable { "stroke" } else { "opaque_stroke" };
         let make = |entry, buffers: &[VertexBufferLayout<'_>]| {
             let edge = entry == "line";
             device.create_render_pipeline(&RenderPipelineDescriptor {
@@ -161,11 +167,11 @@ impl Pipeline {
                 },
                 fragment: Some(FragmentState {
                     module: &shader,
-                    entry_point: Some(if edge { "stroke" } else { "fragment" }),
+                    entry_point: Some(if edge { stroke } else { "fragment" }),
                     compilation_options: Default::default(),
                     targets: &[Some(ColorTargetState {
                         format,
-                        blend: edge.then_some(BlendState::ALPHA_BLENDING),
+                        blend: (edge && blendable).then_some(BlendState::ALPHA_BLENDING),
                         write_mask: ColorWrites::ALL,
                     })],
                 }),

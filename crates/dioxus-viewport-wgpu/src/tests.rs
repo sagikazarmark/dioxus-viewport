@@ -39,23 +39,24 @@ fn pixels() {
         height: 256,
         depth_or_array_layers: 1,
     };
-    let output = device.create_texture(&TextureDescriptor {
-        label: None,
-        size,
-        format,
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: TextureDimension::D2,
-        usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
-        view_formats: &[],
-    });
-    let read = device.create_buffer(&BufferDescriptor {
-        label: None,
-        size: 256 * 256 * 4,
-        usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
     let render = |pipe: &mut Pipeline, camera: &Camera, selected, whole_part, edges| {
+        let bytes_per_row = size.width * pipe.format.block_copy_size(None).unwrap();
+        let output = device.create_texture(&TextureDescriptor {
+            label: None,
+            size,
+            format: pipe.format,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let read = device.create_buffer(&BufferDescriptor {
+            label: None,
+            size: u64::from(bytes_per_row * size.height),
+            usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
         pipe.draw(
             &device,
             &queue,
@@ -75,7 +76,7 @@ fn pixels() {
                 buffer: &read,
                 layout: TexelCopyBufferLayout {
                     offset: 0,
-                    bytes_per_row: Some(1024),
+                    bytes_per_row: Some(bytes_per_row),
                     rows_per_image: None,
                 },
             },
@@ -282,6 +283,20 @@ fn pixels() {
         render(&mut pipe, &top, None, false, true),
         render(&mut pipe, &top, None, false, false)
     );
+
+    // Rgba32Float is renderable but not blendable with default features.
+    // A one-pixel opaque stroke must not paint the strip's AA padding.
+    let mut float = Pipeline::new(&device, TextureFormat::Rgba32Float);
+    float.upload_scene(&device, &queue, &plate).unwrap();
+    let solid = render(&mut float, &top, None, false, false);
+    let outlined = render(&mut float, &top, None, false, true);
+    let changed: Vec<_> = (90..166)
+        .filter(|&y| {
+            let i = (y * 256 + 128) * 16;
+            solid[i..i + 16] != outlined[i..i + 16]
+        })
+        .collect();
+    assert!(matches!(changed.as_slice(), [127] | [128]), "{changed:?}");
 }
 
 #[test]

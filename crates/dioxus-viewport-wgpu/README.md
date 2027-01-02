@@ -47,6 +47,8 @@ fn draw_sample(
 Pass the side length in physical pixels. Present the texture after drawing
 to see a block with a sloping roof. Reuse the returned pipeline for later
 draws and call `upload_scene` only when the scene changes.
+On targets without guaranteed blending support, such as `Rgba32Float`,
+`Pipeline::new` draws opaque feature edges without antialiasing.
 
 ## Examples
 
