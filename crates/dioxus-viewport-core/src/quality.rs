@@ -42,7 +42,9 @@ pub struct Targets {
     pub pixels: [u32; 2],
     pub samples: u32,
     pub bytes: u64,
+    /// Reason for a reduced resolution, or the MSAA fallback if the size fits.
     pub limit: &'static str,
+    /// Requested MSAA is unsupported, independent of resolution limits.
     pub unsupported: bool,
 }
 
@@ -140,18 +142,20 @@ impl Appearance {
             pixels: actual,
             samples,
             bytes: actual.into_iter().map(u64::from).product::<u64>() * bpp + map,
-            limit: if self.msaa && !resolve {
+            limit: if scale < 1. {
+                if side <= area {
+                    "texture dimension limit (device or 4096)"
+                } else if budget < cap {
+                    "target budget including resize reserve"
+                } else {
+                    "per-view pixel ceiling"
+                }
+            } else if self.msaa && !resolve {
                 "4x colour/depth resolve unsupported"
             } else if drop_msaa {
                 "target budget: disabled 4x MSAA to prioritize resolution"
-            } else if scale == 1. {
-                "as requested"
-            } else if side <= area {
-                "texture dimension limit (device or 4096)"
-            } else if budget < cap {
-                "target budget including resize reserve"
             } else {
-                "per-view pixel ceiling"
+                "as requested"
             },
             unsupported: self.msaa && !resolve,
         }
@@ -197,6 +201,26 @@ mod tests {
         assert_eq!(a.targets([10.; 2], 1., 4096, true).bytes, 0);
     }
     #[test]
+    fn sizing_limit_takes_precedence_over_msaa_fallback() {
+        let a = Appearance::default();
+        let full = a.targets([800., 600.], 1., 4096, false);
+        assert!(full.unsupported);
+        assert_eq!(full.limit, "4x colour/depth resolve unsupported");
+        for (views, side, expected) in [
+            (1, 2048, "texture dimension limit (device or 4096)"),
+            (1, 4096, "per-view pixel ceiling"),
+            (8, 4096, "target budget including resize reserve"),
+        ] {
+            for resolve in [false, true] {
+                let t = Appearance { views, ..a }.targets([3200., 2400.], 1., side, resolve);
+                assert_ne!(t.pixels, t.requested);
+                assert_eq!(t.unsupported, !resolve);
+                assert_eq!(t.limit, expected);
+            }
+        }
+    }
+
+    #[test]
     fn retina() {
         let mut a = Appearance::default();
         let view = |a: Appearance, resolve| a.targets([1200., 800.], 2., 8192, resolve);
@@ -230,7 +254,7 @@ mod tests {
                     assert!(t.bytes * 2 * u64::from(n) <= u64::from(budget) << 20);
                     assert!(t.pixels[0] <= 3000);
                     if t.samples == 1 {
-                        assert!(t.limit.contains("budget"));
+                        assert!(t.limit.contains("budget") || t.pixels != t.requested);
                     } else {
                         assert_eq!(t.samples, 4);
                     }

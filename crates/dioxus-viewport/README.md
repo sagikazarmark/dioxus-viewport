@@ -118,7 +118,9 @@ requests four samples for mesh silhouettes. If unsupported or too expensive
 at native resolution, the viewport uses one sample (8 instead of 36 bytes
 per pixel). Feature edges still receive antialiasing. Check `frame.samples`,
 `frame.pixels`, `frame.targets.requested` and `frame.targets.limit` in
-`onframe` to see the actual settings.
+`onframe` to see the actual settings. If the resolution was reduced,
+`limit` explains why. `frame.targets.unsupported` separately reports
+whether the backend lacks support for the requested MSAA.
 
 Directional shadows require fragment lighting and an unclipped model and
 use 4 MiB per active view. The experimental three-d backend uses one sample.
