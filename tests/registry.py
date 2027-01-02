@@ -148,7 +148,7 @@ for mode in ["triangle", "linked", "three-d"]:
         features = 'default-features = false, features = ["stl", "three-d"]' if alternative else 'features = ["stl"]'
         (client/"Cargo.toml").write_text(dependencies+
             f'dioxus-viewport = {{ version = "={version}", {features} }}\nglam = "0.30"\n'
-            + '[features]\ngallery = []\nthree-d = []\n')
+            + '[features]\ndefault = ["dioxus/asset"]\ngallery = []\nthree-d = []\n')
         cargo("generate-lockfile")
         (client/"src/examples").mkdir(exist_ok=True)
         for src in ("main.rs","compare.rs","style.css","ring.rs","examples.rs","examples/viewer.rs"):
@@ -171,6 +171,11 @@ for mode in ["triangle", "linked", "three-d"]:
     public = stage / mode
     subprocess.run(["wasm-bindgen", "--target", "web", "--out-dir", public,
                     client/"target"/wasm/"release/viewer.wasm"], check=True, env=env)
-    (public/"index.html").write_text("""<!doctype html><meta charset="utf-8"><div id="main"></div>
+    # This standalone consumer runs wasm-bindgen directly, without dx's asset bundler.
+    stylesheet = ""
+    if mode != "triangle":
+        shutil.copyfile(client/"src/style.css", public/"style.css")
+        stylesheet = '<link rel="stylesheet" href="style.css">'
+    (public/"index.html").write_text('<!doctype html><meta charset="utf-8">'+stylesheet+"""<div id="main"></div>
 <script type="module">import init from './viewer.js';await init();</script>""")
     subprocess.run(["node", "tests/browser.mjs", public, mode], check=True, env=env)

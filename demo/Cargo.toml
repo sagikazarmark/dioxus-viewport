@@ -15,7 +15,6 @@ gallery = [
     "dep:dioxus-code",
     "dep:web-sys",
     "dioxus-viewport/three-d",
-    "dioxus/asset",
     "dioxus/document",
     "dioxus/router",
     "wgpu",
@@ -30,7 +29,7 @@ dioxus-viewport = { path = "../crates/dioxus-viewport", default-features = false
 glam = "0.30"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-dioxus = { version = "=0.7.10", default-features = false, features = ["minimal", "web"] }
+dioxus = { version = "=0.7.10", default-features = false, features = ["asset", "minimal", "web"] }
 dioxus-code = { version = "0.1.2", optional = true }
 # Dioxus 0.7.10's browser history calls window.location().
 web-sys = { version = "0.3", features = ["Location"], optional = true }

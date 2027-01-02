@@ -1,5 +1,8 @@
 * { box-sizing: border-box }
 body { background:#09141f; color:#e4edf7; margin:0; font: 15px/1.5 system-ui,sans-serif }
+#splash { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:1rem }
+#splash span { width:2rem; height:2rem; border:2px solid #77e9db; transform:rotate(45deg) }
+#main:not(:empty) + #splash { display:none }
 main { max-width:1680px; margin:auto; padding: 1.2rem 3vw }
 header, nav, footer { display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem }
 h1 { margin:0 auto 0 0; font-size:1.55rem; letter-spacing:-.045em }

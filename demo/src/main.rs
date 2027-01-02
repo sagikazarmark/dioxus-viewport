@@ -24,8 +24,9 @@ fn main() {
     fn app() -> dioxus::prelude::Element {
         use crate::examples::viewer::Viewer;
         use dioxus::prelude::*;
+        #[used]
+        static STYLE: Asset = asset!("/src/style.css", AssetOptions::css().with_static_head(true));
         rsx! {
-            style { {include_str!("style.css")} }
             main { Viewer { expanded: false } }
         }
     }
